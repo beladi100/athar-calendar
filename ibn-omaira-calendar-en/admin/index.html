@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calendar data management</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../styles/app.css">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body class="admin">
+<header class="top">
+  <div class="brand">
+    <h1>Calendar data management</h1>
+    <p>Edits are saved in a separate corrections file and do not change the data extracted from the image.</p>
+  </div>
+  <div class="admin-actions">
+    <label>Calendar <select id="ds"></select></label>
+    <button id="save" class="primary" type="button" disabled>Save</button>
+    <button id="export" type="button">Download JSON</button>
+    <a class="btn" id="back" href="../index.html">Back to the calendar</a>
+  </div>
+  <p id="msg" class="msg" role="status"></p>
+</header>
+
+<main class="admin-main">
+  <section class="card filters" aria-label="Filter">
+    <label>Ring <select id="fRing"><option value="">All</option></select></label>
+    <label>Status <select id="fStatus"><option value="">All</option></select></label>
+    <label class="grow">Search <input id="fText" type="search" placeholder="text, id, month…"></label>
+    <label class="chk"><input id="fChanged" type="checkbox"> Edited only</label>
+    <span id="count" class="muted"></span>
+  </section>
+
+  <section class="card table-card">
+    <div class="table-wrap">
+      <table id="grid">
+        <thead><tr>
+          <th>Id</th><th>Ring</th><th>Month</th><th>Today</th><th>Original text</th>
+          <th>Corrected text</th><th>Category</th><th>Notes</th><th>Status</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <aside class="card editor" id="editor"></aside>
+</main>
+
+<script>window.App = { basePath: '../' };</script>
+<script src="../utils/arabic.js"></script>
+<script src="../utils/dates.js"></script>
+<script src="../utils/dom.js"></script>
+<script src="../svg/geometry.js"></script>
+<script src="../data/manifest.js"></script>
+<script src="../data/layouts.js"></script>
+<script src="../calendar/engine.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>

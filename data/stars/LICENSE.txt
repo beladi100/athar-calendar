@@ -1,0 +1,7 @@
+HYG Database v4.1 — David Nash / Astronexus
+https://github.com/astronexus/HYG-Database
+https://github.com/astronexus/HYG-Database/blob/main/hyg/README.md
+Creative Commons Attribution-ShareAlike 4.0 International
+https://creativecommons.org/licenses/by-sa/4.0/
+bright.json is an adapted subset: excludes Sol, retains magnitude <=4.5, reduces fields to ID, name, HIP, magnitude, J2000 Cartesian position (parsec), velocity (parsec/year).
+This adapted data remains licensed CC BY-SA 4.0. The data is embedded in the portable HTML, with this notice included. No endorsement is implied.

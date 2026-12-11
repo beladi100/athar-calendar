@@ -1,0 +1,35 @@
+.admin-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-inline-start: auto; font-size: 15px; }
+.msg { flex-basis: 100%; margin: 0; font-size: 15px; min-height: 1.4em; }
+.msg.ok { color: var(--ok); }
+.msg.warn { color: var(--warn); }
+.msg.bad { color: var(--bad); }
+
+.admin-main { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 14px; padding: 14px 20px; max-width: 1600px; margin: 0 auto; align-items: start; }
+.filters { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; font-size: 15px; }
+.filters label { display: inline-flex; align-items: center; gap: 6px; }
+.filters .grow { flex: 1 1 220px; }
+.filters input[type=search] { flex: 1; min-width: 0; font: inherit; font-size: 15px; padding: 3px 10px; border: 1px solid var(--line); border-radius: 8px; }
+
+.table-card { padding: 0; overflow: hidden; }
+.table-wrap { overflow: auto; max-height: calc(100vh - 250px); }
+#grid { border-collapse: collapse; width: 100%; font-size: 14px; }
+#grid th { position: sticky; top: 0; z-index: 1; background: var(--mint); text-align: right; padding: 7px 8px; white-space: nowrap; }
+#grid td { padding: 4px 8px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+#grid td.orig { min-width: 120px; }
+#grid td input, #grid td select { font: inherit; font-size: 14px; width: 100%; min-width: 120px; padding: 3px 6px; border: 1px solid var(--line); border-radius: 6px; background: #fff; color: var(--ink); }
+#grid tr { cursor: pointer; }
+#grid tr.changed td { background: #fbf4e2; }
+#grid tr.selected td { background: var(--mint); }
+#grid tr.selected td:first-child { box-shadow: inset -4px 0 0 var(--accent); }
+
+.editor { position: sticky; top: 14px; }
+.editor .crop { display: block; width: 100%; aspect-ratio: 1; background: #fff; border: 1px solid var(--line); border-radius: 8px; margin: 6px 0; }
+.editor .field { display: block; margin-top: 10px; font-size: 15px; color: var(--muted); font-weight: 600; }
+.editor textarea { display: block; width: 100%; margin-top: 4px; font: inherit; font-size: 15px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; color: var(--ink); resize: vertical; }
+
+@media (max-width: 1000px) {
+  .admin-main { grid-template-columns: 1fr; padding: 10px 16px; }
+  .table-wrap { max-height: 70vh; }
+  .editor { position: static; }
+  .admin-actions { margin-inline-start: 0; }
+}

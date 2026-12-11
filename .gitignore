@@ -1,0 +1,11 @@
+# Local tool settings (contain this computer's paths)
+.claude/
+
+# Full text of a third-party paper: not ours to republish
+research/_extracted.txt
+
+# Scratch output of the translation tools
+translate/work/
+
+# Admin-panel backup files
+*.bak

@@ -1,0 +1,20 @@
+/* Athar shared theme: the look of the main app (التقويم العربي.html).
+   Edit here, then run pages\build.ps1: it copies this block into every star page,
+   rebuilds the .offline copies and re-embeds them in the main app.
+   Inside the app the font comes from the main page; this @font-face is for opening a page on its own. */
+@font-face{font-family:Arabic;src:url("../ibn-omaira-calendar/assets/fonts/noto-arabic.ttf") format("truetype");font-display:swap}
+:root{
+  --a-green:#14654e; --a-deep:#104b3b; --a-mint:#eaf5ef; --a-line:#e2eae5; --a-ink:#233f34;
+  --a-muted:#74837b; --a-paper:#f6f8f5; --a-card:#ffffff; --a-gold:#d7b36e; --a-gold-ink:#8a6a2a;
+  --a-blue:#2a73ad; --a-bad:#b3261e;
+  --a-font:Arabic,Tahoma,"Segoe UI",sans-serif;
+  --a-fs:18px; --a-fs-sm:16px; --a-fs-xs:15px; --a-lh:1.8;
+  --a-h1:36px; --a-h2:25px; --a-h3:19px;
+  --a-radius:14px; --a-radius-sm:9px; --a-pad:23px; --a-gap:24px;
+  --f-display:var(--a-font); --f-body:var(--a-font);
+}
+body{font-family:var(--a-font);font-size:var(--a-fs);line-height:var(--a-lh)}
+h1,h2,h3{font-family:var(--a-font);font-weight:650;line-height:1.5}
+h1{font-size:var(--a-h1)} h2{font-size:var(--a-h2)} h3{font-size:var(--a-h3)}
+button,select,input,textarea{font-family:inherit}
+@media (max-width:640px){:root{--a-h1:28px;--a-h2:22px;--a-pad:18px;--a-gap:18px}}

@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>إدارة بيانات التقويم</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../styles/app.css">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body class="admin">
+<header class="top">
+  <div class="brand">
+    <h1>إدارة بيانات التقويم</h1>
+    <p>تُحفظ التعديلات في ملف تصحيحات منفصل، ولا تغيّر البيانات المستخرجة من الصورة.</p>
+  </div>
+  <div class="admin-actions">
+    <label>التقويم <select id="ds"></select></label>
+    <button id="save" class="primary" type="button" disabled>حفظ</button>
+    <button id="export" type="button">تنزيل JSON</button>
+    <a class="btn" id="back" href="../index.html">العودة إلى التقويم</a>
+  </div>
+  <p id="msg" class="msg" role="status"></p>
+</header>
+
+<main class="admin-main">
+  <section class="card filters" aria-label="تصفية">
+    <label>الحلقة <select id="fRing"><option value="">الكل</option></select></label>
+    <label>الحالة <select id="fStatus"><option value="">الكل</option></select></label>
+    <label class="grow">بحث <input id="fText" type="search" placeholder="نص، معرّف، شهر…"></label>
+    <label class="chk"><input id="fChanged" type="checkbox"> المعدّلة فقط</label>
+    <span id="count" class="muted"></span>
+  </section>
+
+  <section class="card table-card">
+    <div class="table-wrap">
+      <table id="grid">
+        <thead><tr>
+          <th>المعرّف</th><th>الحلقة</th><th>الشهر</th><th>اليوم</th><th>النص الأصلي</th>
+          <th>النص المصحح</th><th>الفئة</th><th>ملاحظات</th><th>الحالة</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <aside class="card editor" id="editor"></aside>
+</main>
+
+<script>window.App = { basePath: '../' };</script>
+<script src="../utils/arabic.js"></script>
+<script src="../utils/dates.js"></script>
+<script src="../utils/dom.js"></script>
+<script src="../svg/geometry.js"></script>
+<script src="../data/manifest.js"></script>
+<script src="../data/layouts.js"></script>
+<script src="../calendar/engine.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>

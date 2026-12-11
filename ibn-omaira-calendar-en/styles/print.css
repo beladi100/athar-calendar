@@ -1,0 +1,10 @@
+/* Print only the wheel, as vectors, at full page width. */
+@page { margin: 10mm; }
+* { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { background: #fff; }
+.top, .toolbar, .side, .hint, .toast { display: none !important; }
+.layout { display: block; padding: 0; max-width: none; }
+.stage-card, .stage-card.big { position: static; border: 0; padding: 0; background: none; }
+.stage { border: 0; aspect-ratio: auto !important; height: auto; overflow: visible; }
+.stage svg { width: 100%; height: auto; max-height: 270mm; }
+.sel, .today, .flag-review, .flag-unclear { stroke: #3a3020 !important; stroke-width: .7 !important; }

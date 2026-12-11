@@ -1,0 +1,907 @@
+<title>الاهتداء بالنجوم</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: one reading column of lessons; each lesson pairs short plain text with a live 3D sky you can rotate. Night-sky single theme by choice. */
+:root{
+  --night:#0a0f1e; --panel:#111a2e; --panel-2:#16213a; --line:#26324f;
+  --ink:#ece8dc; --muted:#a6afc4; --gold:#f2c14e; --teal:#5cc8c2; --rose:#e98a6c; --sky:#070b18;
+  --f-display:"Reem Kufi",Arabic,"Segoe UI",Tahoma,sans-serif;
+  --f-body:Arabic,"Segoe UI",Tahoma,sans-serif;
+  color-scheme:dark;
+}
+body{background:var(--night);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.9;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 64px}
+.page{max-width:1180px;margin:0 auto}
+h1,h2,h3{font-family:var(--f-display);font-weight:700;text-wrap:balance;line-height:1.35;margin:0}
+p{margin:0}
+b,strong{color:var(--gold);font-weight:700}
+.num{font-variant-numeric:tabular-nums}
+
+/* hero */
+.hero{padding-block:56px 36px;display:grid;gap:18px;border-bottom:1px solid var(--line)}
+.verse{font-family:var(--f-display);font-size:clamp(30px,6vw,58px);color:var(--gold);line-height:1.5}
+.verse small{display:block;font-family:var(--f-body);font-size:15px;color:var(--muted);margin-top:4px}
+.hero h1{font-size:clamp(22px,3.4vw,32px)}
+.hero p.lead{color:var(--muted);max-width:62ch}
+
+/* topic nav */
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--night)}
+.topics{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:rgba(10,15,30,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);padding-block:10px;margin-inline:calc(-1 * max(16px,env(safe-area-inset-left,0px)));padding-inline:max(16px,env(safe-area-inset-left,0px))}
+.topics ul{list-style:none;margin:0 auto;padding:0;max-width:1180px;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+.topics ul::-webkit-scrollbar{display:none}
+.topics a{display:block;white-space:nowrap;font-size:14.5px;font-weight:600;color:var(--ink);text-decoration:none;background:var(--panel-2);border:1px solid var(--line);border-radius:999px;padding:5px 14px;line-height:1.7}
+.topics a:hover{border-color:var(--muted)}
+.topics a[aria-current="true"]{background:var(--gold);border-color:var(--gold);color:#1b1404}
+.topics a.home{background:transparent;border-color:var(--gold);color:var(--gold)}
+.sec{border-bottom:0}
+
+/* home launcher */
+.pick{font-size:20px;margin-top:10px}
+.launch{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
+.card{display:grid;gap:6px;align-content:start;text-decoration:none;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px;transition:border-color .15s,transform .15s}
+.card:hover{border-color:var(--gold);transform:translateY(-2px)}
+.card .tag{font-size:12.5px;color:var(--teal);font-weight:600;letter-spacing:.03em}
+.card .ct{font-family:var(--f-display);font-size:23px;font-weight:700;line-height:1.4}
+.card .cd{font-size:15px;color:var(--muted);line-height:1.75}
+.card .go{margin-top:4px;font-size:14px;font-weight:700;color:var(--gold)}
+@media(prefers-reduced-motion:reduce){.card{transition:none}.card:hover{transform:none}}
+
+/* pager at the end of each topic page */
+.pager{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;padding-block:8px 24px;border-top:1px solid var(--line);margin-top:8px}
+.pager a{font-size:14.5px;font-weight:600;color:var(--ink);text-decoration:none;background:var(--panel-2);border:1px solid var(--line);border-radius:6px;padding:7px 14px}
+.pager a:hover{border-color:var(--gold);color:var(--gold)}
+.pager .mid{margin-inline:auto}
+
+/* long lesson: several visuals stacked, not sticky */
+.vizcol{display:grid;gap:30px;min-width:0;align-content:start}
+.sec.long .viz{position:static}
+.ctrl select{font:inherit;font-size:14.5px;color:var(--ink);background:var(--panel-2);border:1px solid var(--line);border-radius:6px;padding:5px 10px;flex:1 1 200px;min-width:0}
+.ring svg{display:block;width:100%;max-width:440px;height:auto;margin-inline:auto}
+.ring .trk{fill:none;stroke:var(--line);stroke-width:22}
+.ring text{fill:var(--muted);font-family:var(--f-body);font-size:11px}
+.ring text.big{fill:var(--ink);font-size:14px;font-weight:700}
+.proverb{border-inline-start:3px solid var(--teal);padding-inline-start:12px;color:var(--ink);font-family:var(--f-display);font-size:18px;line-height:1.8}
+.proverb small{display:block;font-family:var(--f-body);font-size:13px;color:var(--muted)}
+
+/* map table */
+.map{margin-top:8px;overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15.5px}
+th,td{text-align:right;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:13.5px;letter-spacing:.02em}
+td a{color:var(--ink);text-decoration:none;border-bottom:1px dashed var(--muted)}
+td a:hover,td a:focus-visible{color:var(--gold);border-color:var(--gold)}
+
+/* sections */
+.sec{display:grid;grid-template-columns:minmax(0,1fr);gap:28px;padding-block:56px;border-bottom:1px solid var(--line);scroll-margin-top:12px}
+@media(min-width:980px){.sec{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);align-items:start}.viz{position:sticky;top:16px}}
+.txt{display:grid;gap:16px;min-width:0;max-width:64ch}
+.eyebrow{font-size:13px;color:var(--teal);letter-spacing:.06em;font-weight:600}
+.sec h2{font-size:clamp(24px,3.2vw,34px)}
+.txt h3{font-size:18px;color:var(--ink);margin-top:6px}
+.key{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+.key p+p{margin-top:6px}
+ol.steps,ul.pts{margin:0;padding-inline-start:22px;display:grid;gap:6px}
+ol.steps li::marker{color:var(--gold);font-weight:700}
+ul.pts li::marker{color:var(--teal)}
+.quote{font-family:var(--f-display);color:var(--gold);font-size:20px;line-height:1.7}
+.quote small{display:block;font-family:var(--f-body);color:var(--muted);font-size:13.5px}
+.mini{overflow-x:auto}
+.mini table{font-size:14.5px}
+
+/* 3D panel */
+.viz{margin:0;display:grid;gap:10px;min-width:0}
+.stage{position:relative;width:100%;max-width:100%;aspect-ratio:4/3;background:var(--sky);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.stage canvas{display:block;width:100%!important;height:100%!important;touch-action:none;cursor:grab}
+.stage canvas:active{cursor:grabbing}
+.hint{position:absolute;inset-inline-start:10px;bottom:8px;font-size:12px;color:var(--muted);background:rgba(7,11,24,.7);padding:2px 8px;border-radius:4px;pointer-events:none}
+.err{padding:24px;color:var(--rose)}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+.ctrl label{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted);flex:1 1 220px;min-width:0}
+.ctrl input[type=range]{flex:1;min-width:0;accent-color:var(--gold)}
+.ctrl output{color:var(--ink);font-variant-numeric:tabular-nums;min-width:4.5ch;text-align:center}
+.btn{font:inherit;font-size:14px;color:var(--ink);background:var(--panel-2);border:1px solid var(--line);border-radius:6px;padding:5px 12px;cursor:pointer;line-height:1.7}
+.btn:hover{border-color:var(--muted)}
+.btn:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.btn.primary{background:var(--gold);color:#1b1404;border-color:var(--gold);font-weight:700}
+.btn[aria-pressed="true"]{border-color:var(--gold);color:var(--gold)}
+.read{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 14px;font-size:15px;font-variant-numeric:tabular-nums;display:grid;gap:2px}
+figcaption{font-size:13.5px;color:var(--muted)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline-end:6px;vertical-align:middle}
+
+/* notes */
+.notes{padding-block:56px 0;display:grid;gap:18px}
+.notes h2{font-size:clamp(22px,3vw,30px)}
+.notes ul{margin:0;padding-inline-start:22px;display:grid;gap:10px;max-width:80ch}
+.notes li::marker{color:var(--rose)}
+.notes .was{color:var(--muted)}
+footer{margin-top:40px;color:var(--muted);font-size:13.5px}
+/*athar-theme:start*/
+/* Athar shared theme: the look of the main app (التقويم العربي.html).
+   Edit here, then run pages\build.ps1: it copies this block into every star page,
+   rebuilds the .offline copies and re-embeds them in the main app.
+   Inside the app the font comes from the main page; this @font-face is for opening a page on its own. */
+@font-face{font-family:Arabic;src:url("../ibn-omaira-calendar/assets/fonts/noto-arabic.ttf") format("truetype");font-display:swap}
+:root{
+  --a-green:#14654e; --a-deep:#104b3b; --a-mint:#eaf5ef; --a-line:#e2eae5; --a-ink:#233f34;
+  --a-muted:#74837b; --a-paper:#f6f8f5; --a-card:#ffffff; --a-gold:#d7b36e; --a-gold-ink:#8a6a2a;
+  --a-blue:#2a73ad; --a-bad:#b3261e;
+  --a-font:Arabic,Tahoma,"Segoe UI",sans-serif;
+  --a-fs:18px; --a-fs-sm:16px; --a-fs-xs:15px; --a-lh:1.8;
+  --a-h1:36px; --a-h2:25px; --a-h3:19px;
+  --a-radius:14px; --a-radius-sm:9px; --a-pad:23px; --a-gap:24px;
+  --f-display:var(--a-font); --f-body:var(--a-font);
+}
+body{font-family:var(--a-font);font-size:var(--a-fs);line-height:var(--a-lh)}
+h1,h2,h3{font-family:var(--a-font);font-weight:650;line-height:1.5}
+h1{font-size:var(--a-h1)} h2{font-size:var(--a-h2)} h3{font-size:var(--a-h3)}
+button,select,input,textarea{font-family:inherit}
+@media (max-width:640px){:root{--a-h1:28px;--a-h2:22px;--a-pad:18px;--a-gap:18px}}
+/*athar-theme:end*/
+/* Star navigation on the app theme: light pages, green accents; the 3D skies stay dark. */
+:root{--night:var(--a-paper);--panel:var(--a-card);--panel-2:var(--a-mint);--line:var(--a-line);--ink:var(--a-ink);
+  --muted:var(--a-muted);--gold:var(--a-green);--teal:var(--a-gold-ink);--rose:var(--a-bad);color-scheme:light}
+b,strong{color:var(--a-deep)}
+.verse,.quote{color:var(--a-deep)}
+.hero{padding-block:40px 28px}
+.hero h1{font-size:var(--a-h1)}
+.sec{padding-block:44px;gap:var(--a-gap)}
+.sec h2,.notes h2{font-size:var(--a-h2)}
+.txt h3,.card .ct{font-size:var(--a-h3);font-weight:650}
+.topics{background:rgba(246,248,245,.95)}
+.topics a,.pager a,.btn,.ctrl select,.ctrl label,.card .cd,.card .go,.read,table,figcaption,.legend,footer,.notes ul,
+.verse small,.quote small,.proverb small{font-size:var(--a-fs-sm)}
+.eyebrow,.card .tag,th,.mini table{font-size:var(--a-fs-xs)}
+.topics a[aria-current="true"],.btn.primary{color:#fff}
+.card,.stage{border-radius:var(--a-radius)}
+.card{padding:var(--a-pad)}
+.key,.read,.btn,.pager a,.ctrl select{border-radius:var(--a-radius-sm)}
+.stage{border-color:#1b2540}
+</style>
+
+<div class="page" dir="rtl" lang="ar">
+
+<header class="hero">
+  <p class="verse">وَعَلَامَاتٍ ۚ وَبِالنَّجْمِ هُمْ يَهْتَدُونَ<small>سورة النحل، الآية 16</small></p>
+  <h1>الاهتداء بالنجوم: كيف تعرف الاتجاه والوقت والفصل من السماء</h1>
+  <p class="lead">شرح مبسّط ومرتّب لمقال «الاهتداء بالنجوم»، مع مشاهد ثلاثية الأبعاد تفاعلية. اسحب أي مشهد لتدويره، واستعمل العجلة أو إصبعين للتقريب، وحرّك المنزلقات لترى السماء تتحرك.</p>
+  <h2 class="pick">اختر موضوعاً لفتح صفحة عرضه</h2>
+  <div class="launch">
+    <a class="card" href="#polaris"><span class="tag">الدرس الأول · يعطينا الشمال</span><span class="ct">النجم القطبي</span><span class="cd">نجم شبه ثابت فوق محور الأرض، نصل إليه عبر «الدليلين» في الدب الأكبر.</span><span class="go">افتح العرض ←</span></a>
+    <a class="card" href="#clock"><span class="tag">الدرس الثاني · الوقت وخط العرض</span><span class="ct">الساعة الكونية</span><span class="cd">كل 15° يدورها الدليلان حول القطبي = ساعة. وارتفاع القطبي = خط عرضك.</span><span class="go">افتح العرض ←</span></a>
+    <a class="card" href="#dirs"><span class="tag">الدرس الثالث · الجهات</span><span class="ct">الجهات الأربع</span><span class="cd">وجهك للقطبي شمال، ظهرك جنوب، يمينك شرق، يسارك غرب.</span><span class="go">افتح العرض ←</span></a>
+    <a class="card" href="#orion"><span class="tag">الدرس الرابع · الشرق والغرب بدقة</span><span class="ct">كوكبة الجبار</span><span class="cd">نجم «المنطقة» على الاستواء السماوي، فيشرق من الشرق تماماً ويغرب في الغرب تماماً.</span><span class="go">افتح العرض ←</span></a>
+    <a class="card" href="#zodiac"><span class="tag">الدرس الخامس · الفصول والسنة</span><span class="ct">فلك البروج</span><span class="cd">الشمس تقطع 12 برجاً × 30° في سنة، والميل 23°27′ يصنع الفصول.</span><span class="go">افتح العرض ←</span></a>
+    <a class="card" href="#gulf"><span class="tag">الدرس السادس · البحر</span><span class="ct">بحّارة الخليج العربي</span><span class="cd">الديرة وأخنانها الاثنان والثلاثون، القياس بالأصابع، ومواسم الغوص على اللؤلؤ.</span><span class="go">افتح العرض ←</span></a>
+    <a class="card" href="#notes"><span class="tag">ملحق</span><span class="ct">تدقيقات علمية</span><span class="cd">تصحيح بعض الأرقام والرموز الواردة في المقال الأصلي.</span><span class="go">افتح العرض ←</span></a>
+  </div>
+</header>
+
+<nav class="topics" aria-label="المواضيع" hidden>
+  <ul>
+    <li><a href="#home" class="home">⌂ الرئيسية</a></li>
+    <li><a href="#polaris">النجم القطبي</a></li>
+    <li><a href="#clock">الساعة الكونية</a></li>
+    <li><a href="#dirs">الجهات الأربع</a></li>
+    <li><a href="#orion">كوكبة الجبار</a></li>
+    <li><a href="#zodiac">فلك البروج</a></li>
+    <li><a href="#gulf">بحّارة الخليج</a></li>
+    <li><a href="#notes">تدقيقات علمية</a></li>
+  </ul>
+</nav>
+
+<!-- 1 Polaris -->
+<section class="sec" id="polaris">
+  <div class="txt">
+    <p class="eyebrow">الدرس الأول · الاتجاه</p>
+    <h2>النجم القطبي: مفتاح الشمال</h2>
+    <div class="key">
+      <p>النجم القطبي (<span dir="ltr">Polaris</span>، ألفا الدب الأصغر) يقع تقريباً فوق محور دوران الأرض، لذلك يبدو <b>ثابتاً</b> بينما تدور النجوم الأخرى حوله.</p>
+      <p>النتيجة البسيطة: <b>إذا واجهتَه فأنت تواجه الشمال.</b></p>
+    </div>
+    <h3>كيف تجده؟ أربع خطوات</h3>
+    <ol class="steps">
+      <li>ابحث عن <b>الدب الأكبر</b>: سبعة نجوم لامعة على شكل مغرفة.</li>
+      <li>حدّد نجمي حافة المغرفة الأمامية: <b>المراق</b> (β) في الأسفل و<b>الدبة</b> (α) في الأعلى. يُسمّيان «الدليلين».</li>
+      <li>قِس المسافة بينهما، ثم امدد الخط من جهة الدبة نحو <b>خمس مرات</b> هذه المسافة.</li>
+      <li>ستصل إلى نجم متوسط اللمعان (القدر 2) يقف وحده تقريباً: هذا هو <b>النجم القطبي</b>، طرف ذيل الدب الأصغر.</li>
+    </ol>
+    <h3>لماذا يسهل العثور عليه؟</h3>
+    <ul class="pts">
+      <li>الدب الأصغر يشبه الدب الأكبر في الشكل لكنه أصغر، فإذا عرفت أحدهما عرفت الآخر.</li>
+      <li>القطبي ليس باهتاً، ولا يوجد حوله نجم بلمعانه.</li>
+    </ul>
+    <h3>تجربة ثلاثية الأبعاد</h3>
+    <p>النجوم تبدو لنا على «قبة» واحدة، لكنها في الحقيقة على أبعاد مختلفة جداً. اضغط <b>«المسافات الحقيقية»</b> لترى أن الدبة تبعد نحو 123 سنة ضوئية، والمراق نحو 79، أما القطبي فنحو 433 سنة ضوئية. التجاور في السماء مجرد منظور من الأرض.</p>
+  </div>
+  <figure class="viz">
+    <div class="stage" id="stA"><span class="hint">اسحب للتدوير · عجلة للتقريب</span></div>
+    <div class="ctrl">
+      <button class="btn primary" id="aDraw" type="button">ارسم خط الدليلين</button>
+      <button class="btn" id="aDepth" type="button" aria-pressed="false">المسافات الحقيقية</button>
+      <button class="btn" id="aReset" type="button">منظر الأرض</button>
+    </div>
+    <div class="read" id="aRead"></div>
+    <figcaption>المنظر الافتراضي من الأرض باتجاه الشمال. العلامات ×1 إلى ×5 تكرار لمسافة «المراق ← الدبة».</figcaption>
+  </figure>
+</section>
+
+<!-- 2 Clock -->
+<section class="sec" id="clock">
+  <div class="txt">
+    <p class="eyebrow">الدرس الثاني · الوقت والموقع</p>
+    <h2>الساعة الكونية</h2>
+    <div class="key">
+      <p>بسبب دوران الأرض حول محورها تبدو السماء كلها وكأنها تدور حول النجم القطبي دورة كاملة كل يوم تقريباً.</p>
+      <p>فيصبح الدليلان مثل <b>عقرب ساعة</b> مركزه النجم القطبي: <span class="num">360° ÷ 24 ساعة = <b>15° لكل ساعة</b></span>.</p>
+    </div>
+    <div class="mini">
+      <table>
+        <thead><tr><th>دوران الدليلين</th><th>الوقت الذي مرّ</th></tr></thead>
+        <tbody class="num">
+          <tr><td>15°</td><td>ساعة واحدة</td></tr>
+          <tr><td>30°</td><td>ساعتان</td></tr>
+          <tr><td>60°</td><td>4 ساعات</td></tr>
+          <tr><td>90°</td><td>6 ساعات</td></tr>
+          <tr><td>180°</td><td>12 ساعة</td></tr>
+          <tr><td>360°</td><td>يوم كامل (بدقة: 23 ساعة و56 دقيقة)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h3>من هذا الرقم جاءت خطوط الطول</h3>
+    <ul class="pts">
+      <li>قُسّمت الكرة الأرضية والسماوية إلى <b>360°</b> من خطوط الطول، تلتقي كلها عند القطبين.</li>
+      <li>كل <b>15°</b> من خطوط الطول تساوي فرق <b>ساعة</b> في التوقيت؛ وكلما عبرت الشمس خطاً منها كان وقت الزوال (الظهر) لكل البلدان الواقعة عليه.</li>
+      <li>ثم أُضيفت خطوط العرض لتحديد مواقع البلدان والنجوم بدقة.</li>
+    </ul>
+    <h3>قاعدة ذهبية: ارتفاع القطبي = خط عرضك</h3>
+    <p>الزاوية بين الأفق الشمالي والنجم القطبي تساوي خط عرض المكان. مثلاً عرض تطوان نحو <b>35.6°</b>، فيرتفع القطبي فوق أفقها بالمقدار نفسه. جرّب منزلق خط العرض: عند خط الاستواء يلامس القطبي الأفق، وعند القطب الشمالي يقف فوق رأسك.</p>
+    <p class="quote">وَسَخَّرَ لَكُم مَّا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ جَمِيعًا مِّنْهُ ۚ إِنَّ فِي ذَٰلِكَ لَآيَاتٍ لِّقَوْمٍ يَتَفَكَّرُونَ<small>سورة الجاثية، الآية 13</small></p>
+  </div>
+  <figure class="viz">
+    <div class="stage" id="stB"><span class="hint">اسحب للتدوير · عجلة للتقريب</span></div>
+    <div class="ctrl">
+      <button class="btn primary" id="bPlay" type="button">تشغيل</button>
+      <label for="bHrs">الساعات <input id="bHrs" type="range" min="0" max="24" step="0.25" value="3"><output id="bHrsO">3</output></label>
+    </div>
+    <div class="ctrl">
+      <label for="bLat">خط العرض <input id="bLat" type="range" min="0" max="90" step="0.5" value="35.5"><output id="bLatO">35.5°</output></label>
+      <button class="btn" type="button" data-lat="0">الاستواء</button>
+      <button class="btn" type="button" data-lat="21.4">مكة</button>
+      <button class="btn" type="button" data-lat="35.5">تطوان</button>
+      <button class="btn" type="button" data-lat="90">القطب</button>
+    </div>
+    <div class="read" id="bRead"></div>
+    <div class="legend"><span><i style="background:var(--gold)"></i>القوس الذهبي: المسافة التي قطعها الدبة</span><span><i style="background:var(--teal)"></i>ارتفاع القطبي فوق الأفق</span></div>
+  </figure>
+</section>
+
+<!-- 3 Directions -->
+<section class="sec" id="dirs">
+  <div class="txt">
+    <p class="eyebrow">الدرس الثالث · الجهات</p>
+    <h2>الجهات الأربع في وقفة واحدة</h2>
+    <div class="key"><p>بعد أن تحدد النجم القطبي، قِف واجعل وجهك نحوه، ثم افتح ذراعيك على شكل علامة <b>+</b>.</p></div>
+    <div class="mini">
+      <table>
+        <thead><tr><th>جزء الجسم</th><th>يشير إلى</th></tr></thead>
+        <tbody>
+          <tr><td>الوجه (نحو القطبي)</td><td><b>الشمال</b></td></tr>
+          <tr><td>الظهر</td><td>الجنوب</td></tr>
+          <tr><td>اليد اليمنى</td><td>الشرق</td></tr>
+          <tr><td>اليد اليسرى</td><td>الغرب</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>هذه طريقة تقريبية لكنها كافية في البراري والصحارى والبحار. وللحصول على شرق وغرب أدقّ، انتقل إلى حزام الجبار في الدرس التالي.</p>
+  </div>
+  <figure class="viz">
+    <div class="stage" id="stC"><span class="hint">اسحب للتدوير · عجلة للتقريب</span></div>
+    <div class="ctrl">
+      <button class="btn primary" id="cSpin" type="button">لُفّ حول الشخص</button>
+      <button class="btn" id="cBack" type="button">من خلفه</button>
+    </div>
+    <figcaption>الخط الذهبي المتقطع هو خط النظر من العينين إلى النجم القطبي.</figcaption>
+  </figure>
+</section>
+
+<!-- 4 Orion -->
+<section class="sec" id="orion">
+  <div class="txt">
+    <p class="eyebrow">الدرس الرابع · الشرق والغرب</p>
+    <h2>الاهتداء بكوكبة الجبار</h2>
+    <div class="key">
+      <p>الجبار (الجوزاء عند العرب، <span dir="ltr">Orion</span>) أشهر كوكبات الشتاء: رجل له منكبان ورجلان وسيف، وفي وسطه <b>ثلاثة نجوم مصطفّة</b> هي الحزام.</p>
+    </div>
+    <div class="mini">
+      <table>
+        <thead><tr><th>نجم الحزام</th><th>الرمز</th><th>ملاحظة</th></tr></thead>
+        <tbody>
+          <tr><td><b>المنطقة</b> <span dir="ltr">Mintaka</span></td><td>δ</td><td>أول الحزام شروقاً، ويقع على خط الاستواء السماوي تقريباً</td></tr>
+          <tr><td>النيلم <span dir="ltr">Alnilam</span></td><td>ε</td><td>النجم الأوسط</td></tr>
+          <tr><td>النطاق <span dir="ltr">Alnitak</span></td><td>ζ</td><td>آخر الحزام</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h3>لماذا «المنطقة» مهم؟</h3>
+    <ol class="steps">
+      <li>يقع على <b>خط الاستواء السماوي</b>، كما يقع القطبي على القطب السماوي.</li>
+      <li>إذن مساره اليومي هو دائرة الاستواء نفسها، التي تقسم السماء نصفين: شمالي وجنوبي.</li>
+      <li>ودائرة الاستواء تقطع الأفق في نقطتين فقط: <b>الشرق تماماً</b> و<b>الغرب تماماً</b>، في أي مكان على الأرض.</li>
+      <li>فلحظة شروقه تحدد «عين المشرق»، ولحظة غروبه «عين المغرب».</li>
+    </ol>
+    <ul class="pts">
+      <li>بين المنطقة والنجم القطبي نحو <b>90°</b>. بهذين النجمين نرسم في أذهاننا شبكة خطوط الطول والعرض للسماء.</li>
+      <li>امدد خط الحزام نحو الأسفل تصل إلى <b>الشعرى اليمانية</b> (<span dir="ltr">Sirius</span>) في الكلب الأكبر: أسطع نجم في سماء الليل، على بعد 8.6 سنة ضوئية فقط.</li>
+      <li>حول الصياد كوكبات بأسماء حيوانات: الكلب الأكبر والأصغر والثور والأرنب.</li>
+    </ul>
+  </div>
+  <figure class="viz">
+    <div class="stage" id="stD"><span class="hint">اسحب للتدوير · عجلة للتقريب</span></div>
+    <div class="ctrl">
+      <button class="btn primary" id="dPlay" type="button">تشغيل</button>
+      <label for="dHrs">الساعات <input id="dHrs" type="range" min="0" max="24" step="0.1" value="0.6"><output id="dHrsO">0.6</output></label>
+    </div>
+    <div class="ctrl">
+      <label for="dLat">خط العرض <input id="dLat" type="range" min="0" max="70" step="0.5" value="35.5"><output id="dLatO">35.5°</output></label>
+    </div>
+    <div class="read" id="dRead"></div>
+    <div class="legend"><span><i style="background:var(--teal)"></i>خط الاستواء السماوي = مسار المنطقة</span><span><i style="background:var(--rose)"></i>نقطتا الشرق والغرب تماماً</span></div>
+  </figure>
+</section>
+
+<!-- 5 Zodiac -->
+<section class="sec" id="zodiac">
+  <div class="txt">
+    <p class="eyebrow">الدرس الخامس · الفصول والسنة</p>
+    <h2>الاهتداء بنجوم فلك البروج</h2>
+    <div class="key">
+      <p>البروج <b>اثنا عشر</b> قسماً على دائرة تسمى <b>فلك البروج</b>، وهي الطريق الذي تبدو الشمس سائرة فيه خلال السنة (نحو 365 يوماً).</p>
+      <p><span class="num">360° ÷ 12 = <b>30°</b></span> لكل برج، فتقطع الشمس نحو درجة واحدة كل يوم تقريباً.</p>
+    </div>
+    <div class="mini">
+      <table>
+        <thead><tr><th>الفصل (نصف الأرض الشمالي)</th><th>البروج الثلاثة</th></tr></thead>
+        <tbody>
+          <tr><td>الربيع</td><td>الحمل، الثور، الجوزاء</td></tr>
+          <tr><td>الصيف</td><td>السرطان، الأسد، العذراء</td></tr>
+          <tr><td>الخريف</td><td>الميزان، العقرب، القوس</td></tr>
+          <tr><td>الشتاء</td><td>الجدي، الدلو، الحوت</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h3>الميل 23°27′ يصنع الفصول</h3>
+    <p>دائرة فلك البروج مائلة عن دائرة الاستواء السماوي بنحو <b>23°27′</b>. لذلك ترتفع الشمس في الصيف وتنخفض في الشتاء، ويظهر ذلك في طول ظل المزولة (الساعة الشمسية) عند الزوال.</p>
+    <h3>كيف نعرف برج الشمس ونحن لا نرى النجوم نهاراً؟</h3>
+    <p>بـ<b>النظير</b>: النقطة المقابلة للشمس تماماً على فلك البروج. تكون في أعلى السماء عند منتصف الليل، فإذا عرفنا البرج الذي فيه النظير عرفنا أن الشمس في البرج المقابل له (على بعد 180°).</p>
+  </div>
+  <figure class="viz">
+    <div class="stage" id="stE"><span class="hint">اسحب للتدوير · عجلة للتقريب</span></div>
+    <div class="ctrl">
+      <button class="btn primary" id="ePlay" type="button">تشغيل السنة</button>
+      <label for="eDay">اليوم <input id="eDay" type="range" min="1" max="365" step="1" value="172"><output id="eDayO">21 يونيو</output></label>
+    </div>
+    <div class="read" id="eRead"></div>
+    <div class="legend"><span><i style="background:var(--teal)"></i>الاستواء السماوي</span><span><i style="background:#7fc98a"></i>ربيع</span><span><i style="background:var(--gold)"></i>صيف</span><span><i style="background:var(--rose)"></i>خريف</span><span><i style="background:#8fb0ff"></i>شتاء</span><span><i style="background:#b9a7ff"></i>نظير الشمس</span></div>
+  </figure>
+</section>
+
+<!-- 6 Gulf seafarers -->
+<section class="sec long" id="gulf">
+  <div class="txt">
+    <p class="eyebrow">الدرس السادس · البحر</p>
+    <h2>اهتداء البحّارة في الخليج العربي</h2>
+    <div class="key">
+      <p>كان البحر مصدر الرزق لأهل الخليج: <b>غوص على اللؤلؤ</b>، و<b>صيد</b>، و<b>تجارة</b> مع الهند واليمن وشرق أفريقيا.</p>
+      <p>ولكي يبحر النوخذة بأمان احتاج ثلاثة أسئلة وثلاثة علوم:</p>
+    </div>
+    <div class="mini">
+      <table>
+        <thead><tr><th>السؤال</th><th>الأداة</th></tr></thead>
+        <tbody>
+          <tr><td>متى نبحر؟</td><td><b>حساب الدرور</b>: أيام السنة تُعدّ من طلوع سهيل فجر 15 أغسطس، ومنها تُعرف مواسم الغوص والسفر.</td></tr>
+          <tr><td>إلى أين نتجه؟</td><td><b>الديرة</b>: بوصلة مكتوب عليها أسماء النجوم بدل الدرجات، مقسومة إلى 32 خنّاً.</td></tr>
+          <tr><td>أين نحن؟</td><td><b>القياس بالأصابع</b>: ارتفاع النجم فوق الأفق يدل على خط العرض.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>نجوم ثابتة ونجوم سيّارة</h3>
+    <ul class="pts">
+      <li><b>النجوم الثابتة</b>: تحافظ على أشكالها ومواضع طلوعها، مثل بنات نعش والواقع والسماك. عليها تُبنى الديرة.</li>
+      <li><b>النجوم السيّارة</b> (المتحركة): الكواكب الخمسة عطارد والزهرة والمريخ والمشتري وزحل. تتنقل بين النجوم، فلا يُهتدى بها.</li>
+      <li>في الشمال نجم يدل على القطب هو <b>الجاه</b> (النجم القطبي). أما القطب الجنوبي فلا يدل عليه نجم، ولا يظهر في سماء الإمارات.</li>
+    </ul>
+
+    <h3>الديرة: بوصلة النجوم</h3>
+    <ol class="steps">
+      <li>الدائرة مقسومة إلى <b>32 خنّاً</b>. في الشمال <b>الجاه</b>، وفي الجنوب <b>القطب</b>.</li>
+      <li>نصف الشرق اسمه <b>المطلع</b>: كل نقطة فيه تحمل اسم نجم يطلع من تلك الجهة.</li>
+      <li>نصف الغرب اسمه <b>المغيب</b>: النجم نفسه يغيب في النقطة المقابلة (المرآة) من جهة الغرب.</li>
+      <li>فيقول النوخذة مثلاً: «خذ مطلع الثريا» أو «خذ مغيب الفرقد»، أي اتجه بالمركب نحو تلك النقطة.</li>
+    </ol>
+    <p>وكانت الهيرات (مغاصات اللؤلؤ) تُذكر بنجمها في الديرة، فللذهاب من أبوظبي إلى هير «الظهر» يأخذون نجم «نعش»، وإلى صير بونعير «مغيب الفرقد» بحسب نقطة الانطلاق.</p>
+    <div class="mini">
+      <table>
+        <thead><tr><th>الاسم في الديرة</th><th>ما هو؟</th><th>الاتجاه (المطلع)</th></tr></thead>
+        <tbody class="num">
+          <tr><td><b>الجاه</b></td><td>النجم القطبي (كلمة فارسية معرّبة)</td><td>0° الشمال</td></tr>
+          <tr><td>الفرقدين</td><td>نجما الدب الأصغر</td><td>11.25°</td></tr>
+          <tr><td>النعش</td><td>بنات نعش (الدب الأكبر)</td><td>22.5°</td></tr>
+          <tr><td>الناقة</td><td>ذات الكرسي</td><td>33.75°</td></tr>
+          <tr><td>العيوق</td><td>العيوق (Capella)</td><td>45°</td></tr>
+          <tr><td>الواقع</td><td>النسر الواقع (Vega)</td><td>56.25°</td></tr>
+          <tr><td>السماك</td><td>السماك الرامح (Arcturus)</td><td>67.5°</td></tr>
+          <tr><td>الثريا</td><td>عنقود الثريا</td><td>78.75°</td></tr>
+          <tr><td><b>الطائر</b></td><td>النسر الطائر (Altair)</td><td>90° الشرق</td></tr>
+          <tr><td>الجوزاء</td><td>حزام الجبار</td><td>101.25°</td></tr>
+          <tr><td>التير</td><td>الشعرى اليمانية (العبور)</td><td>112.5°</td></tr>
+          <tr><td>الإكليل</td><td>إكليل العقرب</td><td>123.75°</td></tr>
+          <tr><td>العقرب</td><td>قلب العقرب (Antares)</td><td>135°</td></tr>
+          <tr><td>الحمارين</td><td>حضار والوزن (قنطورس)</td><td>146.25°</td></tr>
+          <tr><td>سهيل</td><td>سهيل (Canopus)</td><td>157.5°</td></tr>
+          <tr><td>السليبار</td><td>الظليم (Achernar)</td><td>168.75°</td></tr>
+          <tr><td><b>القطب</b></td><td>القطب الجنوبي</td><td>180° الجنوب</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>المغيب هو صورة المطلع: مغيب الثريا مثلاً عند 360° − 78.75° = 281.25°.</p>
+
+    <h3>حساب الخن والإصبع</h3>
+    <div class="mini">
+      <table>
+        <thead><tr><th>الوحدة</th><th>الحساب</th><th>القيمة</th></tr></thead>
+        <tbody class="num">
+          <tr><td><b>الخن</b></td><td>360° ÷ 32</td><td>11.25°</td></tr>
+          <tr><td><b>الإصبع</b> (الترفا)</td><td>11.25° ÷ 7</td><td>≈ 1.6°</td></tr>
+          <tr><td><b>الذبان</b></td><td>4 أصابع</td><td>≈ 6.4°</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="proverb">«من الخن إلى الخن سبع أصابع، وكل إصبع ربع ذبان»<small>أحمد بن ماجد</small></p>
+    <p>وبالأصابع نفسها كانوا يقيسون <b>ارتفاع الجاه</b> فوق الأفق، فيعرفون خط عرض المركب: كلما اتجهوا شمالاً زاد عدد الأصابع.</p>
+
+    <h3>أحمد بن ماجد ونظام الأخنان</h3>
+    <ul class="pts">
+      <li>من أشهر ربابنة العرب، وصاحب كتاب «الفوائد في أصول علم البحر والقواعد». قال فيه إن أول ما يحتاجه راكب البحر معرفة الشمس والقمر والرياح ومواسمها وآلات السفينة.</li>
+      <li>يرى الباحث تيبتس أن نظام الأخنان نشأ في المحيط الهندي، لأن بعض نجومه لا تظهر في مصر والشام والعراق، ولأن نجوماً مثل الفرقدين تكون هناك عالية لا تغيب، بينما تطلع وتغيب قرب الأفق في المناطق المدارية فتصلح دليلاً.</li>
+      <li>وقال ابن ماجد إن للعرب 32 خنّاً وقياسات لا يملكها غيرهم، وإن غيرهم يعتمد على الإبرة (البوصلة) وحدها.</li>
+    </ul>
+
+    <h3>مواسم الغوص</h3>
+    <ul class="pts">
+      <li><b>الغوص الكبير</b>: من أول مايو إلى منتصف سبتمبر أو 23 منه (يوم <b>القفال</b>)، نحو أربعة أشهر وعشرة أيام. الرياح هادئة والماء دافئ.</li>
+      <li><b>الخانجية</b>: غوص قصير يسبق الغوص الكبير.</li>
+      <li><b>الردة</b>: العودة إلى البحر في أكتوبر، ثم <b>الرديدة</b> في نوفمبر.</li>
+      <li><b>المينة</b>: غوص قرب الشاطئ في آخر الشتاء.</li>
+    </ul>
+    <p class="proverb">إلى طلعت السابعة البرد وايد، يقفل الغواص من قاص البعايد<small>مثل يقال عند انتهاء الموسم وبدء البرد</small></p>
+  </div>
+
+  <div class="vizcol">
+    <figure class="viz">
+      <div class="stage" id="stF"><span class="hint">اسحب للتدوير · عجلة للتقريب</span></div>
+      <div class="ctrl">
+        <label for="fSel">وجّه المركب نحو <select id="fSel"></select></label>
+        <button class="btn primary" id="fNext" type="button">الخن التالي</button>
+      </div>
+      <div class="read" id="fRead"></div>
+      <figcaption>الديرة على سطح البحر عند خط عرض الإمارات (24.5°). الخط الذهبي اتجاه المركب، والقوس في السماء مسار النجم الذي يطلع من هذا المطلع ويغيب في مغيبه.</figcaption>
+    </figure>
+    <figure class="viz">
+      <div class="stage" id="stG"><span class="hint">اسحب للتدوير · عجلة للتقريب</span></div>
+      <div class="ctrl">
+        <label for="gLat">خط العرض <input id="gLat" type="range" min="5" max="35" step="0.5" value="24.5"><output id="gLatO">24.5°</output></label>
+      </div>
+      <div class="read" id="gRead"></div>
+      <figcaption>على الأرض: خنّ واحد مقسوم إلى سبع أصابع. وفي السماء: ارتفاع الجاه مقيساً بالأصابع، وكل علامة ذهبية ذبان (4 أصابع).</figcaption>
+    </figure>
+    <figure class="viz ring">
+      <div id="ringG"></div>
+      <figcaption>السنة البحرية: مواسم الغوص وطلوع سهيل الذي تبدأ منه الدرور. التواريخ تقريبية.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="notes" id="notes">
+  <h2>تدقيقات علمية على النص الأصلي</h2>
+  <p style="color:var(--muted);max-width:70ch">الأفكار الأساسية في المقال صحيحة، لكن بعض الأرقام والرموز تحتاج تصحيحاً. اعتمدنا القيم المصححة في الشرح والمشاهد أعلاه.</p>
+  <ul>
+    <li><span class="was">ورد: القطبي يبعد 800 سنة ضوئية، والدبة 80، والمراق 60.</span> الأدق: القطبي نحو <b>433</b>، الدبة نحو <b>123</b>، المراق نحو <b>79</b> سنة ضوئية.</li>
+    <li><span class="was">ورد: إذا دار الدليلان 60° يكون قد مرّ ساعتان.</span> الصحيح بقاعدة 15° لكل ساعة: <b>30° = ساعتان</b>، و<b>60° = 4 ساعات</b>. والدورة الكاملة 360° تتم في يوم نجمي مدته 23 ساعة و56 دقيقة.</li>
+    <li><span class="was">ورد: رمزا النيلم والنطاق ξ و σ.</span> الصحيح: النيلم <b>ε</b> (إبسيلون)، النطاق <b>ζ</b> (زيتا)، والمنطقة δ (دلتا).</li>
+    <li><span class="was">ورد: الدبة والمراق هما «الفرقدان».</span> يسمّيان اليوم «الدليلين». أما «الفرقدان» في تراث العرب فهما نجمان في الدب الأصغر (كوخاب والفرقد).</li>
+    <li>النجم القطبي ليس على القطب تماماً، بل يبعد عنه نحو 0.7°، فالاتجاه إليه شمال تقريبي جيد جداً. والمنطقة يقع جنوب الاستواء بنحو 0.3° فقط.</li>
+    <li>الشعرى اليمانية قدرها <b>−1.46</b>، وهي أسطع نجم في الليل، لكن القمر وكوكبي الزهرة والمشتري أسطع منها.</li>
+    <li><span class="was">ورد في نص البحّارة: الخن = 360 – 32، والإصبع = 11.25 – 7.</span> المقصود القسمة: الخن = 360 <b>÷</b> 32 = 11.25°، والإصبع = 11.25 <b>÷</b> 7 ≈ 1.6°. وكلمة «الفلقدين» صوابها «الفرقدين».</li>
+    <li>زوايا الديرة (كل 11.25°) اتجاهات ثابتة متفق عليها، لا مواضع الطلوع الدقيقة لكل نجم، فهذه تتغير بخط العرض وببطء عبر القرون.</li>
+    <li>ما رواه المؤرخ البرتغالي كستانهيدا عن مرشد عربي قاد فاسكو دا غاما إلى الهند لم يذكر فيه اسم ابن ماجد صراحة، وكون ذلك المرشد هو ابن ماجد مسألة يختلف فيها المؤرخون.</li>
+    <li>بسبب «مبادرة الاعتدالين» (ترنّح محور الأرض البطيء) لم تعد أقسام البروج الثلاثين درجة تطابق الكوكبات التي تحمل أسماءها؛ فالشمس عند الاعتدال الربيعي اليوم أمام كوكبة الحوت لا الحمل.</li>
+  </ul>
+  <footer>مواقع النجوم في المشاهد محسوبة من إحداثياتها الحقيقية (المطلع المستقيم والميل) لعام 2000، مع تبسيط بصري لأحجامها.</footer>
+</section>
+
+</div>
+
+<script src="vendor/three.min.js"></script>
+<script src="vendor/OrbitControls.js"></script>
+<script>
+/* router: home shows the topic buttons; each #topic opens its own presentation page */
+(function(){
+  const PAGES=[['polaris','النجم القطبي'],['clock','الساعة الكونية'],['dirs','الجهات الأربع'],['orion','كوكبة الجبار'],['zodiac','فلك البروج'],['gulf','بحّارة الخليج'],['notes','تدقيقات علمية']];
+  const ids=PAGES.map(p=>p[0]);
+  const hero=document.querySelector('.hero'),nav=document.querySelector('.topics');
+  const navLinks=[...nav.querySelectorAll('a')];
+  PAGES.forEach(([id],i)=>{const sec=document.getElementById(id);const pg=document.createElement('div');pg.className='pager';
+    const prev=PAGES[i-1],next=PAGES[i+1];
+    pg.innerHTML=(prev?'<a href="#'+prev[0]+'">→ السابق: '+prev[1]+'</a>':'')+'<a class="mid" href="#home">⌂ كل المواضيع</a>'+(next?'<a href="#'+next[0]+'">التالي: '+next[1]+' ←</a>':'');
+    sec.insertAdjacentElement('afterend',pg);sec._pager=pg;});
+  function show(){
+    const id=location.hash.slice(1)||window.__startTopic||'';const on=ids.includes(id);
+    hero.hidden=on;nav.hidden=!on;
+    ids.forEach(x=>{const s=document.getElementById(x);s.hidden=x!==id;s._pager.hidden=x!==id;});
+    navLinks.forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+id?'true':'false'));
+    const cur=navLinks.find(a=>a.getAttribute('aria-current')==='true');if(cur)cur.scrollIntoView({block:'nearest',inline:'nearest'});
+    document.title=on?PAGES[ids.indexOf(id)][1]+' · الاهتداء بالنجوم':'الاهتداء بالنجوم';
+    window.scrollTo(0,0);
+  }
+  window.addEventListener('hashchange',show);show();
+})();
+(function(){
+const $=s=>document.querySelector(s);
+if(!window.THREE||!THREE.OrbitControls){document.querySelectorAll('.stage').forEach(e=>e.insertAdjacentHTML('beforeend','<p class="err">تعذّر تحميل مكتبة العرض ثلاثي الأبعاد.</p>'));return;}
+const V=THREE.Vector3, D2R=Math.PI/180, R2D=180/Math.PI;
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const COL={gold:0xf2c14e,ink:0xece8dc,teal:0x5cc8c2,rose:0xe98a6c,blue:0x8fb0ff,green:0x7fc98a,violet:0xb9a7ff,grid:0x8fa3c8};
+
+/* ---------- helpers ---------- */
+const glowTex=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');const r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.22,'rgba(255,255,255,.85)');r.addColorStop(.5,'rgba(255,255,255,.18)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,64,64);return new THREE.CanvasTexture(c);})();
+function star(color,size){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));s.scale.set(size,size,1);return s;}
+function magSize(m,base){return base*Math.max(.45,1+(2.5-m)*.32);}
+function makeLabel(text,color,h){
+  const c=document.createElement('canvas'),g=c.getContext('2d');
+  const tex=new THREE.CanvasTexture(c);tex.minFilter=THREE.LinearFilter;tex.generateMipmaps=false;
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false,depthWrite:false}));
+  sp.renderOrder=20;
+  sp.userData.set=t=>{if(sp.userData.t===t)return;sp.userData.t=t;const fs=56,font='600 '+fs+'px Arabic,"Segoe UI",Tahoma,sans-serif';g.font=font;const w=Math.ceil(g.measureText(t).width)+32;c.width=w;c.height=Math.round(fs*1.6);g.font=font;g.direction='rtl';g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';g.lineWidth=10;g.strokeStyle='rgba(5,8,18,.9)';g.strokeText(t,w/2,c.height/2);g.fillStyle=color||'#ece8dc';g.fillText(t,w/2,c.height/2);tex.dispose();tex.needsUpdate=true;sp.scale.set(h*w/c.height,h,1);};
+  sp.userData.set(text);return sp;
+}
+function line(pts,color,o={}){
+  const g=new THREE.BufferGeometry().setFromPoints(pts);
+  const m=o.dashed?new THREE.LineDashedMaterial({color,dashSize:o.dash||.35,gapSize:o.gap||.25,transparent:true,opacity:o.opacity??1}):new THREE.LineBasicMaterial({color,transparent:true,opacity:o.opacity??1});
+  const l=new THREE.Line(g,m);l.frustumCulled=false;if(o.dashed)l.computeLineDistances();return l;
+}
+function setLine(l,pts){l.geometry.setFromPoints(pts);l.geometry.attributes.position.needsUpdate=true;if(l.material.isLineDashedMaterial)l.computeLineDistances();}
+function arc(a,b,R,n=48,ext=1){const A=a.clone().normalize(),B=b.clone().normalize();const ax=new V().crossVectors(A,B).normalize();const th=A.angleTo(B)*ext;const p=[];for(let i=0;i<=n;i++)p.push(A.clone().applyAxisAngle(ax,th*i/n).multiplyScalar(R));return p;}
+function bgStars(scene,n,r){const p=new Float32Array(n*3);for(let i=0;i<n;i++){const u=Math.random()*2-1,t=Math.random()*Math.PI*2,s=Math.sqrt(1-u*u);p[i*3]=r*s*Math.cos(t);p[i*3+1]=r*u;p[i*3+2]=r*s*Math.sin(t);}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));scene.add(new THREE.Points(g,new THREE.PointsMaterial({color:0x8a93ad,size:1.3,sizeAttenuation:false,transparent:true,opacity:.55})));}
+const ease=k=>k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+
+function Stage(el,o){
+  const renderer=new THREE.WebGLRenderer({antialias:true});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));renderer.setClearColor(0x070b18);
+  el.prepend(renderer.domElement);
+  const scene=new THREE.Scene();
+  const cam=new THREE.PerspectiveCamera(o.fov||45,4/3,.05,3000);cam.position.set(...o.cam);
+  const ctl=new THREE.OrbitControls(cam,renderer.domElement);ctl.target.set(...o.target);ctl.enableDamping=true;ctl.dampingFactor=.08;ctl.enablePan=false;
+  if(o.minD)ctl.minDistance=o.minD;if(o.maxD)ctl.maxDistance=o.maxD;ctl.update();
+  let visible=false,tw=null,last=performance.now();
+  new IntersectionObserver(e=>{visible=e[0].isIntersecting;}).observe(el);
+  function resize(){const w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();}
+  new ResizeObserver(resize).observe(el);resize();
+  const S={scene,cam,ctl,renderer,tick:null,
+    tweenTo(p,t,dur=1.3){if(RM){cam.position.copy(p);ctl.target.copy(t);return;}tw={p0:cam.position.clone(),t0:ctl.target.clone(),p1:p.clone(),t1:t.clone(),k:0,dur};}};
+  function loop(t){requestAnimationFrame(loop);const dt=Math.min(.1,(t-last)/1000);last=t;if(!visible)return;
+    if(tw){tw.k=Math.min(1,tw.k+dt/tw.dur);const e=ease(tw.k);cam.position.lerpVectors(tw.p0,tw.p1,e);ctl.target.lerpVectors(tw.t0,tw.t1,e);if(tw.k>=1)tw=null;}
+    if(S.tick)S.tick(dt);ctl.update();renderer.render(scene,cam);}
+  requestAnimationFrame(loop);
+  return S;
+}
+
+/* horizon frame: north = -z, east = +x, up = +y */
+function skyDir(ra,dec,lat,lst){const H=(lst-ra)*D2R,d=dec*D2R,p=lat*D2R;
+  const P=new V(0,Math.sin(p),-Math.cos(p)),M=new V(0,Math.cos(p),Math.sin(p)),W=new V(-1,0,0);
+  return M.multiplyScalar(Math.cos(d)*Math.cos(H)).add(W.multiplyScalar(Math.cos(d)*Math.sin(H))).add(P.multiplyScalar(Math.sin(d)));}
+function altAz(d){const alt=Math.asin(Math.max(-1,Math.min(1,d.y)))*R2D;let az=Math.atan2(d.x,-d.z)*R2D;if(az<0)az+=360;return{alt,az};}
+
+function person(s){const g=new THREE.Group();const m=new THREE.MeshStandardMaterial({color:0xd8c3a0,roughness:.75});const m2=new THREE.MeshStandardMaterial({color:0x3e5a8a,roughness:.8});
+  const add=(geo,mat,x,y,z)=>{const me=new THREE.Mesh(geo,mat);me.position.set(x,y,z);g.add(me);return me;};
+  add(new THREE.CylinderGeometry(.13,.13,.95,12),m2,-.17,.48,0);add(new THREE.CylinderGeometry(.13,.13,.95,12),m2,.17,.48,0);
+  add(new THREE.CylinderGeometry(.34,.4,1.15,16),m2,0,1.5,0);
+  add(new THREE.BoxGeometry(2.7,.17,.17),m,0,1.95,0);
+  add(new THREE.SphereGeometry(.3,20,16),m,0,2.38,0);
+  const nose=add(new THREE.ConeGeometry(.09,.28,10),new THREE.MeshStandardMaterial({color:0xf2c14e}),0,2.38,-.36);nose.rotation.x=-Math.PI/2;
+  g.scale.setScalar(s);return g;}
+
+function Dome(el,o){
+  const S=Stage(el,{cam:o.cam,target:o.target||[0,2.2,0],minD:6,maxD:60});
+  const R=10,sc=S.scene;S.R=R;
+  sc.add(new THREE.AmbientLight(0xffffff,.55));const dl=new THREE.DirectionalLight(0xffffff,.7);dl.position.set(5,10,8);sc.add(dl);
+  bgStars(sc,700,400);
+  const ground=new THREE.Mesh(new THREE.CircleGeometry(R*1.25,72),new THREE.MeshBasicMaterial({color:0x13203a,transparent:true,opacity:.82,side:THREE.DoubleSide,depthWrite:false}));ground.rotation.x=-Math.PI/2;sc.add(ground);
+  const hz=[];for(let i=0;i<=128;i++){const a=i/128*Math.PI*2;hz.push(new V(Math.cos(a)*R,0.01,Math.sin(a)*R));}sc.add(line(hz,COL.grid,{opacity:.6}));
+  sc.add(line([new V(0,.02,-R*1.25),new V(0,.02,R*1.25)],COL.grid,{opacity:.25}));sc.add(line([new V(-R*1.25,.02,0),new V(R*1.25,.02,0)],COL.grid,{opacity:.25}));
+  sc.add(new THREE.Mesh(new THREE.SphereGeometry(R,36,12,0,Math.PI*2,0,Math.PI/2),new THREE.MeshBasicMaterial({color:COL.grid,wireframe:true,transparent:true,opacity:.07})));
+  [['الشمال',0,-1,'#f2c14e'],['الجنوب',0,1,'#ece8dc'],['الشرق',1,0,'#e98a6c'],['الغرب',-1,0,'#5cc8c2']].forEach(([t,x,z,c])=>{const l=makeLabel(t,c,.75);l.position.set(x*R*1.16,.45,z*R*1.16);sc.add(l);});
+  const fig=person(o.fig||.45);sc.add(fig);S.fig=fig;
+  return S;
+}
+
+/* ---------- star data: [name, RA°, Dec°, light-years, magnitude] ---------- */
+const UMA=[['الدبة',165.93,61.75,123,1.8],['المراق',165.46,56.38,79,2.4],['الفخذ',178.46,53.69,83,2.4],['المغرز',183.86,57.03,81,3.3],['الجون',193.51,55.96,83,1.8],['المئزر',200.98,54.93,83,2.2],['القائد',206.89,49.31,104,1.9]];
+const UMI=[['النجم القطبي',37.95,89.26,433,2.0],['δ',263.05,86.59,172,4.4],['ε',251.49,82.04,347,4.2],['ζ',236.01,77.79,370,4.3],['η',244.38,75.76,97,5.0],['كوخاب',222.68,74.16,131,2.1],['الفرقد',230.18,71.83,487,3.0]];
+const UMA_L=[6,5,4,3,0,1,2,3],UMI_L=[0,1,2,3,5,6,4,3];
+const ORI=[['منكب الجوزاء',88.79,7.41,2.6,.5],['رِجل الجبار',78.63,-8.20,860,.13],['الناجذ',81.28,6.35,250,1.6],['السيف',86.94,-9.67,650,2.1],['المنطقة',83.00,-0.30,1200,2.2],['النيلم',84.05,-1.20,2000,1.7],['النطاق',85.19,-1.94,1260,1.8],['الهقعة',83.78,9.93,1100,3.4]];
+const ORI_L=[[7,0],[7,2],[0,6],[2,4],[4,5],[5,6],[6,3],[4,1]];
+const SIRIUS=['الشعرى اليمانية',101.29,-16.72,8.6,-1.46];
+const objs=(arr,col,base)=>arr.map(s=>({n:s[0],ra:s[1],dec:s[2],ly:s[3],mag:s[4],spr:star(col,magSize(s[4],base))}));
+
+/* ---------- Scene A: finding Polaris, true depth ---------- */
+function sceneA(){
+  const S=Stage($('#stA'),{cam:[0,0,0],target:[0,0,-60],fov:62,maxD:400});const sc=S.scene;
+  bgStars(sc,1600,900);
+  const uma=objs(UMA,0xf4f1e8,2.0),umi=objs(UMI,0xcfe0ff,2.0);umi[0].spr.material.color.setHex(COL.gold);umi[0].spr.scale.setScalar(4.2);
+  const all=[...uma,...umi];const SKY=60,SC=.28;
+  const dir=s=>{const a=(s.ra+55)*D2R,d=s.dec*D2R;return new V(Math.cos(d)*Math.cos(a),Math.cos(d)*Math.sin(a),-Math.sin(d));};
+  all.forEach(s=>{s.dir=dir(s);sc.add(s.spr);});
+  const M=uma[1],D=uma[0],P=umi[0];
+  const keyL=[[D,'#ece8dc'],[M,'#ece8dc'],[P,'#f2c14e']].map(([s,c])=>{const l=makeLabel(s.n+' · '+s.ly+' س.ض',c,2.4);sc.add(l);return{s,l};});
+  const grpL=[makeLabel('الدب الأكبر','#a6afc4',2.2),makeLabel('الدب الأصغر','#a6afc4',2.2)];grpL.forEach(l=>sc.add(l));
+  const lUma=line(UMA_L.map(()=>new V()),COL.grid,{opacity:.55}),lUmi=line(UMI_L.map(()=>new V()),COL.grid,{opacity:.55});sc.add(lUma,lUmi);
+  const sight=all.map(()=>{const l=line([new V(),new V()],COL.teal,{opacity:0});sc.add(l);return l;});
+  const earth=new THREE.Mesh(new THREE.SphereGeometry(2.2,24,16),new THREE.MeshBasicMaterial({color:0x4d8de0}));earth.visible=false;sc.add(earth);
+  const earthL=makeLabel('الأرض','#8fb0ff',2.6);earthL.position.set(0,4.2,0);earthL.visible=false;sc.add(earthL);
+  const thP=M.dir.angleTo(P.dir),th1=M.dir.angleTo(D.dir),ax=new V().crossVectors(M.dir,P.dir).normalize();
+  const ptr=line([new V(),new V()],COL.gold,{dashed:true,dash:1.2,gap:.7});sc.add(ptr);
+  const marks=[1,2,3,4,5].map(k=>{const m=star(COL.gold,1.6);const l=makeLabel('×'+k,'#f2c14e',1.8);const p=M.dir.clone().applyAxisAngle(ax,th1*k).multiplyScalar(SKY*.995);m.position.copy(p);l.position.copy(p).add(new V(0,2,0));sc.add(m,l);return{m,l,a:th1*k};});
+  let k=0,kT=0,prog=1,drawing=false;
+  const pos=s=>s.dir.clone().multiplyScalar(SKY+(s.ly*SC-SKY)*k);
+  const skyTarget=all.reduce((a,s)=>a.add(s.dir),new V()).normalize().multiplyScalar(SKY);
+  S.cam.position.set(0,0,0);S.ctl.target.copy(skyTarget);S.ctl.update();
+  $('#aRead').innerHTML='المسافة «المراق ← النجم القطبي» = <b class="num">'+(thP/th1).toFixed(1)+'</b> × المسافة «المراق ← الدبة» (زاوية الدليلين ≈ <span class="num">'+(th1*R2D).toFixed(1)+'°</span>)';
+  S.tick=dt=>{
+    if(k!==kT){const s=dt/1.4;k=kT>k?Math.min(kT,k+s):Math.max(kT,k-s);}
+    if(drawing){prog=Math.min(1,prog+dt/2.6);if(prog>=1)drawing=false;}
+    all.forEach(s=>s.spr.position.copy(pos(s)));
+    setLine(lUma,UMA_L.map(i=>uma[i].spr.position));setLine(lUmi,UMI_L.map(i=>umi[i].spr.position));
+    keyL.forEach(({s,l})=>{l.position.copy(s.spr.position).add(new V(0,2.6,0));});
+    grpL[0].position.copy(uma[4].spr.position).add(new V(0,-4,0));grpL[1].position.copy(umi[5].spr.position).add(new V(0,-3.5,0));
+    const vis=1-k;ptr.material.opacity=vis;marks.forEach(o=>{const on=o.a<=thP*prog+1e-4;o.m.visible=o.l.visible=on&&vis>.05;o.m.material.opacity=o.l.material.opacity=vis;});
+    ptr.visible=vis>.02;if(ptr.visible)setLine(ptr,arc(M.dir,P.dir,SKY*.995,64,prog));
+    sight.forEach((l,i)=>{l.material.opacity=k*.35;l.visible=k>.02;if(l.visible)setLine(l,[new V(),all[i].spr.position]);});
+    earth.visible=earthL.visible=k>.05;
+  };
+  const depthBtn=$('#aDepth');
+  $('#aDraw').onclick=()=>{if(kT){kT=0;depthBtn.setAttribute('aria-pressed','false');depthBtn.textContent='المسافات الحقيقية';S.tweenTo(new V(0,0,0),skyTarget);}prog=RM?1:0;drawing=!RM;};
+  depthBtn.onclick=()=>{kT=kT?0:1;const on=!!kT;depthBtn.setAttribute('aria-pressed',on);depthBtn.textContent=on?'عُد إلى منظر السماء':'المسافات الحقيقية';
+    if(on){const c=all.reduce((a,s)=>a.add(s.dir.clone().multiplyScalar(s.ly*SC)),new V()).multiplyScalar(1/all.length);const side=c.clone().normalize().cross(new V(0,1,0)).normalize();S.tweenTo(c.clone().multiplyScalar(.45).add(side.multiplyScalar(150)).add(new V(0,40,0)),c.clone().multiplyScalar(.5));}
+    else S.tweenTo(new V(0,0,0),skyTarget);};
+  $('#aReset').onclick=()=>{kT=0;depthBtn.setAttribute('aria-pressed','false');depthBtn.textContent='المسافات الحقيقية';S.tweenTo(new V(0,0,0),skyTarget);};
+}
+
+/* ---------- Scene B: cosmic clock + latitude ---------- */
+function sceneB(){
+  const S=Dome($('#stB'),{cam:[9,9,15],target:[0,3.5,-3]});const sc=S.scene,R=S.R;
+  const uma=objs(UMA,0xf4f1e8,.42),umi=objs(UMI,0xcfe0ff,.42);umi[0].spr.material.color.setHex(COL.gold);umi[0].spr.scale.setScalar(.9);
+  const all=[...uma,...umi];all.forEach(s=>sc.add(s.spr));
+  const D=uma[0],M=uma[1],P=umi[0];
+  const lP=makeLabel('النجم القطبي','#f2c14e',.6),lD=makeLabel('الدبة','#ece8dc',.5),lM=makeLabel('المراق','#ece8dc',.5),lA=makeLabel('','#5cc8c2',.55);sc.add(lP,lD,lM,lA);
+  const lUma=line(UMA_L.map(()=>new V()),COL.grid,{opacity:.6}),lUmi=line(UMI_L.map(()=>new V()),COL.grid,{opacity:.6});sc.add(lUma,lUmi);
+  const axis=line([new V(),new V()],COL.gold,{dashed:true,dash:.3,gap:.25,opacity:.7});sc.add(axis);
+  const dial=line(new Array(97).fill(0).map(()=>new V()),COL.grid,{opacity:.35});sc.add(dial);
+  const tickG=new THREE.BufferGeometry();tickG.setAttribute('position',new THREE.BufferAttribute(new Float32Array(72),3));const ticks=new THREE.Points(tickG,new THREE.PointsMaterial({color:COL.ink,size:4,sizeAttenuation:false}));ticks.frustumCulled=false;sc.add(ticks);
+  const swept=line([new V(),new V()],COL.gold);sc.add(swept);
+  const hand=line([new V(),new V()],COL.gold,{opacity:.9});sc.add(hand);
+  const altArc=line([new V(),new V()],COL.teal);sc.add(altArc);
+  const st={lat:35.5,h:3,play:false};const lst0=D.ra+60;
+  const hI=$('#bHrs'),hO=$('#bHrsO'),laI=$('#bLat'),laO=$('#bLatO'),play=$('#bPlay');
+  const fmt=x=>(Math.round(x*4)/4).toString();
+  function ui(){hI.value=st.h;hO.textContent=fmt(st.h);laI.value=st.lat;laO.textContent=st.lat+'°';
+    const deg=Math.round(st.h*15*10)/10;
+    $('#bRead').innerHTML='<span>مرّت <b class="num">'+fmt(st.h)+'</b> ساعة ⟵ دار الدليلان حول القطبي <b class="num">'+deg+'°</b> (15° × '+fmt(st.h)+')</span><span>ارتفاع النجم القطبي فوق الأفق ≈ <b class="num">'+st.lat+'°</b> = خط عرض المكان</span>';}
+  hI.oninput=()=>{st.h=+hI.value;ui();};laI.oninput=()=>{st.lat=+laI.value;ui();};
+  document.querySelectorAll('#clock [data-lat]').forEach(b=>b.onclick=()=>{st.lat=+b.dataset.lat;ui();});
+  play.onclick=()=>{st.play=!st.play;play.textContent=st.play?'إيقاف':'تشغيل';};
+  ui();
+  S.tick=dt=>{
+    if(st.play){st.h=(st.h+dt*1.5)%24;ui();}
+    const lst=lst0+st.h*15;
+    all.forEach(s=>{const d=skyDir(s.ra,s.dec,st.lat,lst);s.spr.position.copy(d).multiplyScalar(R);s.spr.material.opacity=d.y<-.01?.22:1;});
+    setLine(lUma,UMA_L.map(i=>uma[i].spr.position));setLine(lUmi,UMI_L.map(i=>umi[i].spr.position));
+    const pp=P.spr.position;lP.position.copy(pp).add(new V(0,.55,0));lD.position.copy(D.spr.position).add(new V(0,.45,0));lM.position.copy(M.spr.position).add(new V(0,-.45,0));
+    setLine(axis,[new V(0,0,0),pp.clone().multiplyScalar(1.12)]);
+    const dp=[];for(let i=0;i<=96;i++)dp.push(skyDir(D.ra,D.dec,st.lat,lst0+i*3.75).multiplyScalar(R));setLine(dial,dp);
+    const ta=tickG.attributes.position;for(let i=0;i<24;i++){const v=skyDir(D.ra,D.dec,st.lat,lst0+i*15).multiplyScalar(R);ta.setXYZ(i,v.x,v.y,v.z);}ta.needsUpdate=true;
+    const n=Math.max(2,Math.ceil(st.h*4)+1),sp=[];for(let i=0;i<n;i++)sp.push(skyDir(D.ra,D.dec,st.lat,lst0+st.h*15*i/(n-1)).multiplyScalar(R));setLine(swept,sp);
+    setLine(hand,[M.spr.position,D.spr.position,pp]);
+    const ap=[];for(let i=0;i<=40;i++){const a=st.lat*D2R*i/40;ap.push(new V(0,Math.sin(a)*R*.98,-Math.cos(a)*R*.98));}setLine(altArc,ap);
+    const am=st.lat/2*D2R;lA.userData.set('الارتفاع '+st.lat+'°');lA.position.set(.9,Math.sin(am)*R*.86+.3,-Math.cos(am)*R*.86);
+  };
+}
+
+/* ---------- Scene C: the four directions ---------- */
+function sceneC(){
+  const S=Dome($('#stC'),{cam:[2.5,6.5,12.5],target:[0,2.5,-3],fig:1.25});const sc=S.scene,R=S.R;
+  const lat=35.5,lst=UMA[0][1]+60;
+  const uma=objs(UMA,0xf4f1e8,.42),umi=objs(UMI,0xcfe0ff,.42);umi[0].spr.material.color.setHex(COL.gold);umi[0].spr.scale.setScalar(1);
+  [...uma,...umi].forEach(s=>{s.spr.position.copy(skyDir(s.ra,s.dec,lat,lst)).multiplyScalar(R);sc.add(s.spr);});
+  sc.add(line(UMA_L.map(i=>uma[i].spr.position),COL.grid,{opacity:.5}),line(UMI_L.map(i=>umi[i].spr.position),COL.grid,{opacity:.5}));
+  const pp=umi[0].spr.position;const lp=makeLabel('النجم القطبي','#f2c14e',.6);lp.position.copy(pp).add(new V(0,.6,0));sc.add(lp);
+  sc.add(line([new V(0,2.98,-.3),pp],COL.gold,{dashed:true,dash:.25,gap:.2}));
+  const arrows=[[0,-1,COL.gold,'الشمال · الوجه','#f2c14e'],[0,1,COL.ink,'الجنوب · الظهر','#ece8dc'],[1,0,COL.rose,'الشرق · اليد اليمنى','#e98a6c'],[-1,0,COL.teal,'الغرب · اليد اليسرى','#5cc8c2']];
+  arrows.forEach(([x,z,c,t,cs])=>{const d=new V(x,0,z);sc.add(new THREE.ArrowHelper(d,new V(x*1.2,.06,z*1.2),5.8,c,.9,.55));const l=makeLabel(t,cs,.62);l.position.set(x*7.6,.9,z*7.6);sc.add(l);});
+  [[1,'يمين'],[-1,'يسار']].forEach(([x,t])=>{const l=makeLabel(t,'#ece8dc',.45);l.position.set(x*1.9,2.85,0);sc.add(l);});
+  let spin=false;const btn=$('#cSpin');
+  btn.onclick=()=>{spin=!spin;S.ctl.autoRotate=spin&&!RM;S.ctl.autoRotateSpeed=1.6;btn.textContent=spin?'أوقف اللفّ':'لُفّ حول الشخص';};
+  $('#cBack').onclick=()=>{spin=false;S.ctl.autoRotate=false;btn.textContent='لُفّ حول الشخص';S.tweenTo(new V(2.5,6.5,12.5),new V(0,2.5,-3));};
+}
+
+/* ---------- Scene D: Orion's belt rises due east ---------- */
+function sceneD(){
+  const S=Dome($('#stD'),{cam:[-6,8,16],target:[1.5,2.5,0]});const sc=S.scene,R=S.R;
+  const ori=objs(ORI,0xf4f1e8,.42);ori[0].spr.material.color.setHex(0xffb07a);ori[1].spr.material.color.setHex(0xbfd4ff);
+  const sir=objs([SIRIUS],0xd6e4ff,.42)[0];const pol=objs([UMI[0]],COL.gold,.42)[0];pol.spr.scale.setScalar(.85);
+  const mint=ori[4];ori[4].spr.material.color.setHex(COL.gold);
+  [...ori,sir,pol].forEach(s=>sc.add(s.spr));
+  const lab=[[mint,'المنطقة','#f2c14e',.55],[ori[0],'منكب الجوزاء','#ffb07a',.45],[ori[1],'رِجل الجبار','#bfd4ff',.45],[sir,'الشعرى اليمانية','#d6e4ff',.5],[pol,'النجم القطبي','#f2c14e',.5]].map(([s,t,c,h])=>{const l=makeLabel(t,c,h);sc.add(l);return{s,l};});
+  const lines=ORI_L.map(()=>{const l=line([new V(),new V()],COL.grid,{opacity:.6});sc.add(l);return l;});
+  const toSir=line([new V(),new V()],0xd6e4ff,{dashed:true,dash:.25,gap:.2,opacity:.6});sc.add(toSir);
+  const toPol=line([new V(),new V()],COL.gold,{dashed:true,dash:.3,gap:.25,opacity:.75});sc.add(toPol);const l90=makeLabel('≈ 90°','#f2c14e',.55);sc.add(l90);
+  const eq=line(new Array(129).fill(0).map(()=>new V()),COL.teal,{opacity:.9});sc.add(eq);
+  [[1,'الشرق تماماً'],[-1,'الغرب تماماً']].forEach(([x,t])=>{const r=new THREE.Mesh(new THREE.TorusGeometry(.45,.06,8,32),new THREE.MeshBasicMaterial({color:COL.rose}));r.rotation.x=Math.PI/2;r.position.set(x*R,.03,0);sc.add(r);const l=makeLabel(t,'#e98a6c',.55);l.position.set(x*R,1.1,0);sc.add(l);});
+  const st={lat:35.5,h:.6,play:false};const lst0=mint.ra-100;
+  const hI=$('#dHrs'),hO=$('#dHrsO'),laI=$('#dLat'),laO=$('#dLatO'),play=$('#dPlay');
+  function ui(){hI.value=st.h;hO.textContent=st.h.toFixed(1);laI.value=st.lat;laO.textContent=st.lat+'°';}
+  hI.oninput=()=>{st.h=+hI.value;ui();};laI.oninput=()=>{st.lat=+laI.value;ui();};
+  play.onclick=()=>{st.play=!st.play;play.textContent=st.play?'إيقاف':'تشغيل';};ui();
+  let lastTxt='';
+  S.tick=dt=>{
+    if(st.play){st.h=(st.h+dt*1.2)%24;ui();}
+    const lst=lst0+st.h*15;
+    [...ori,sir,pol].forEach(s=>{const d=skyDir(s.ra,s.dec,st.lat,lst);s.spr.position.copy(d).multiplyScalar(R);s.spr.material.opacity=d.y<-.01?.22:1;});
+    ORI_L.forEach(([a,b],i)=>setLine(lines[i],[ori[a].spr.position,ori[b].spr.position]));
+    lab.forEach(({s,l})=>l.position.copy(s.spr.position).add(new V(0,.5,0)));
+    setLine(toSir,arc(mint.spr.position,sir.spr.position,R,40));
+    const ap=arc(mint.spr.position,pol.spr.position,R*.995,48);setLine(toPol,ap);l90.position.copy(ap[24]).multiplyScalar(1.04);
+    const e=[];for(let i=0;i<=128;i++)e.push(skyDir(0,0,st.lat,i/128*360).multiplyScalar(R));setLine(eq,e);
+    const {alt,az}=altAz(skyDir(mint.ra,mint.dec,st.lat,lst));
+    let ph;if(Math.abs(alt)<3)ph=az<180?'<b>يشرق الآن</b> من عين المشرق تقريباً':'<b>يغرب الآن</b> في عين المغرب تقريباً';else ph=alt>0?(az<180?'صاعد في جهة الشرق':'نازل في جهة الغرب'):'تحت الأفق';
+    const txt='<span>نجم المنطقة: الارتفاع <b class="num">'+alt.toFixed(1)+'°</b> · السمت <b class="num">'+az.toFixed(1)+'°</b> · '+ph+'</span><span>السمت 90° = الشرق، 270° = الغرب. جرّب أي خط عرض: يبقى الشروق عند ≈ 90°.</span>';
+    if(txt!==lastTxt){$('#dRead').innerHTML=txt;lastTxt=txt;}
+  };
+}
+
+/* ---------- Scene E: the ecliptic & seasons ---------- */
+function sceneE(){
+  const S=Stage($('#stE'),{cam:[13,9,15],target:[0,0,0],minD:6,maxD:70});const sc=S.scene;const R=9,EPS=23.44*D2R;
+  bgStars(sc,900,500);sc.add(new THREE.AmbientLight(0xffffff,.25));const sunLight=new THREE.DirectionalLight(0xffffff,1.1);sc.add(sunLight);
+  const eqv=(x,y,z)=>new V(x,z,-y);/* equatorial (pole=z) -> scene (pole=y) */
+  const ecl=l=>eqv(Math.cos(l),Math.sin(l)*Math.cos(EPS),Math.sin(l)*Math.sin(EPS));
+  const earth=new THREE.Mesh(new THREE.SphereGeometry(1.3,40,28),new THREE.MeshStandardMaterial({color:0x3f7fcf,roughness:.7}));sc.add(earth);
+  sc.add(line([new V(0,-2.3,0),new V(0,2.3,0)],COL.gold,{opacity:.8}));
+  sc.add(new THREE.Mesh(new THREE.SphereGeometry(R,36,18),new THREE.MeshBasicMaterial({color:COL.grid,wireframe:true,transparent:true,opacity:.05})));
+  const eq=[];for(let i=0;i<=128;i++){const a=i/128*Math.PI*2;eq.push(new V(Math.cos(a)*R,0,Math.sin(a)*R));}sc.add(line(eq,COL.teal,{opacity:.9}));
+  const lq=makeLabel('الاستواء السماوي','#5cc8c2',.5);lq.position.set(0,-.6,R*1.02);sc.add(lq);
+  const segC=[COL.green,COL.gold,COL.rose,COL.blue];
+  for(let q=0;q<4;q++){const p=[];for(let i=0;i<=40;i++)p.push(ecl((q*90+i*90/40)*D2R).multiplyScalar(R));sc.add(line(p,segC[q]));}
+  const SIGNS=['الحمل','الثور','الجوزاء','السرطان','الأسد','العذراء','الميزان','العقرب','القوس','الجدي','الدلو','الحوت'];
+  const sCol=['#7fc98a','#f2c14e','#e98a6c','#8fb0ff'];
+  SIGNS.forEach((n,i)=>{const l=makeLabel(n,sCol[Math.floor(i/3)],.55);l.position.copy(ecl((i*30+15)*D2R).multiplyScalar(R*1.12));sc.add(l);
+    const b=ecl(i*30*D2R);sc.add(line([b.clone().multiplyScalar(R*.96),b.clone().multiplyScalar(R*1.04)],0xffffff,{opacity:.6}));});
+  const ta=[];for(let i=0;i<=24;i++){const a=EPS*i/24;ta.push(new V(0,Math.sin(a)*R*.55,-Math.cos(a)*R*.55));}sc.add(line(ta,0xffffff));
+  sc.add(line([new V(),new V(0,0,-R*.6)],0xffffff,{opacity:.5}),line([new V(),ecl(Math.PI/2).multiplyScalar(R*.6)],0xffffff,{opacity:.5}));
+  const lt=makeLabel('الميل 23°27′','#ece8dc',.5);lt.position.set(-.2,R*.55*Math.sin(EPS/2)+.1,-R*.62);sc.add(lt);
+  const sun=star(COL.gold,2.6);sc.add(sun);const sunCore=new THREE.Mesh(new THREE.SphereGeometry(.35,20,14),new THREE.MeshBasicMaterial({color:0xffe08a}));sc.add(sunCore);
+  const nad=new THREE.Mesh(new THREE.SphereGeometry(.22,16,12),new THREE.MeshBasicMaterial({color:COL.violet}));sc.add(nad);
+  const lSun=makeLabel('الشمس','#f2c14e',.55),lNad=makeLabel('نظير الشمس','#b9a7ff',.5);sc.add(lSun,lNad);
+  const sLine=line([new V(),new V()],COL.gold,{opacity:.5}),nLine=line([new V(),new V()],COL.violet,{dashed:true,dash:.25,gap:.2,opacity:.7});sc.add(sLine,nLine);
+  const MON=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'],ML=[31,28,31,30,31,30,31,31,30,31,30,31];
+  const SEAS=['الربيع','الصيف','الخريف','الشتاء'];
+  const date=d=>{let m=0;while(d>ML[m]){d-=ML[m];m++;}return d+' '+MON[m];};
+  const st={day:172,play:false};const dI=$('#eDay'),dO=$('#eDayO'),play=$('#ePlay');
+  function ui(){const day=Math.round(st.day);dI.value=day;dO.textContent=date(day);
+    const lam=(((day-80)*360/365.2422)%360+360)%360;const si=Math.floor(lam/30);const opp=(si+6)%12;const dec=Math.asin(Math.sin(EPS)*Math.sin(lam*D2R))*R2D;
+    $('#eRead').innerHTML='<span>'+date(day)+': الشمس في برج <b>'+SIGNS[si]+'</b> · الفصل: <b>'+SEAS[Math.floor(lam/90)]+'</b></span><span>موقعها على فلك البروج <b class="num">'+lam.toFixed(0)+'°</b> · ميلها عن الاستواء <b class="num">'+(dec>=0?'+':'')+dec.toFixed(1)+'°</b></span><span>النظير (أعلى السماء منتصف الليل) في برج <b>'+SIGNS[opp]+'</b> ⟵ إذن الشمس في <b>'+SIGNS[si]+'</b></span>';
+    return lam;}
+  let lam=ui();
+  dI.oninput=()=>{st.day=+dI.value;lam=ui();};play.onclick=()=>{st.play=!st.play;play.textContent=st.play?'إيقاف':'تشغيل السنة';};
+  S.tick=dt=>{
+    if(st.play){st.day+=dt*25;if(st.day>365.4)st.day=1;lam=ui();}
+    const sp=ecl(lam*D2R).multiplyScalar(R),np=sp.clone().multiplyScalar(-1);
+    sun.position.copy(sp);sunCore.position.copy(sp);nad.position.copy(np);sunLight.position.copy(sp);
+    lSun.position.copy(sp).add(new V(0,1,0));lNad.position.copy(np).add(new V(0,.6,0));
+    setLine(sLine,[new V(),sp]);setLine(nLine,[new V(),np]);
+    earth.rotation.y+=dt*.5;
+  };
+}
+
+/* ---------- Scene F: the dayra (32-point star compass) ---------- */
+const DAYRA_E=['الفرقدين','النعش','الناقة','العيوق','الواقع','السماك','الثريا','الطائر','الجوزاء','التير','الإكليل','العقرب','الحمارين','سهيل','السليبار'];
+function dayraName(i){if(i===0)return'الجاه';if(i===16)return'القطب';return i<16?'مطلع '+DAYRA_E[i-1]:'مغيب '+DAYRA_E[32-i-1];}
+function dhow(){const g=new THREE.Group();const wood=new THREE.MeshStandardMaterial({color:0x8a5a33,roughness:.8});
+  const sh=new THREE.Shape();sh.moveTo(0,-1.9);sh.quadraticCurveTo(.8,-.6,.6,1.1);sh.lineTo(-.6,1.1);sh.quadraticCurveTo(-.8,-.6,0,-1.9);
+  const hull=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:.55,bevelEnabled:false}),wood);hull.rotation.x=Math.PI/2;hull.position.y=.55;g.add(hull);
+  const mast=new THREE.Mesh(new THREE.CylinderGeometry(.05,.06,3.2,8),wood);mast.position.set(0,2.1,-.3);g.add(mast);
+  const ss=new THREE.Shape();ss.moveTo(0,0);ss.lineTo(0,2.7);ss.lineTo(1.5,.2);ss.lineTo(0,0);
+  const sail=new THREE.Mesh(new THREE.ShapeGeometry(ss),new THREE.MeshStandardMaterial({color:0xf1e6cc,side:THREE.DoubleSide,roughness:.9}));sail.position.set(0,.75,-.3);sail.rotation.y=-Math.PI/2+.35;g.add(sail);
+  return g;}
+function sceneF(){
+  const S=Stage($('#stF'),{cam:[0,15,17],target:[0,1.5,0],minD:8,maxD:60});const sc=S.scene,R=9,LAT=24.5;
+  sc.add(new THREE.AmbientLight(0xffffff,.55));const dl=new THREE.DirectionalLight(0xffffff,.8);dl.position.set(6,12,8);sc.add(dl);
+  bgStars(sc,700,400);
+  const sea=new THREE.Mesh(new THREE.CircleGeometry(R*1.45,96),new THREE.MeshStandardMaterial({color:0x123a5a,roughness:.45,transparent:true,opacity:.92,side:THREE.DoubleSide,depthWrite:false}));sea.rotation.x=-Math.PI/2;sc.add(sea);
+  const ring=[];for(let i=0;i<=128;i++){const a=i/128*Math.PI*2;ring.push(new V(Math.sin(a)*R,.02,-Math.cos(a)*R));}sc.add(line(ring,COL.ink,{opacity:.7}));
+  sc.add(new THREE.Mesh(new THREE.SphereGeometry(R,36,12,0,Math.PI*2,0,Math.PI/2),new THREE.MeshBasicMaterial({color:COL.grid,wireframe:true,transparent:true,opacity:.06})));
+  const pt=(az,r,y=.03)=>new V(Math.sin(az*D2R)*r,y,-Math.cos(az*D2R)*r);
+  for(let i=0;i<32;i++){const az=i*11.25,maj=i%8===0;sc.add(line([pt(az,R*(maj?.86:.93)),pt(az,R*1.04)],maj?COL.gold:COL.ink,{opacity:maj?1:.6}));
+    const n=i===0?'الجاه':i===16?'القطب':i<16?DAYRA_E[i-1]:DAYRA_E[32-i-1];
+    const l=makeLabel(n,i===0||i===16?'#ece8dc':i<16?'#f2c14e':'#5cc8c2',i%8===0?.62:.44);l.position.copy(pt(az,R*1.2,.35));sc.add(l);}
+  [['المطلع (الشرق)',90,'#f2c14e'],['المغيب (الغرب)',270,'#5cc8c2']].forEach(([t,az,c])=>{const l=makeLabel(t,c,.55);l.position.copy(pt(az,R*.62,.35));sc.add(l);});
+  const pol=star(COL.gold,.9);pol.position.copy(skyDir(0,90,LAT,0)).multiplyScalar(R);sc.add(pol);
+  const ship=dhow();sc.add(ship);
+  const head=line([new V(0,.08,0),new V()],COL.gold);sc.add(head);
+  const path=line([new V(),new V()],COL.gold,{dashed:true,dash:.3,gap:.22,opacity:.85});sc.add(path);
+  const mover=star(0xfff3cf,.9);sc.add(mover);
+  const lRise=makeLabel('','#f2c14e',.5),lSet=makeLabel('','#5cc8c2',.5);sc.add(lRise,lSet);
+  const mk=c=>{const m=new THREE.Mesh(new THREE.TorusGeometry(.35,.05,8,32),new THREE.MeshBasicMaterial({color:c}));m.rotation.x=Math.PI/2;sc.add(m);return m;};
+  const mRise=mk(COL.gold),mSet=mk(COL.teal);
+  const sel=$('#fSel');for(let i=0;i<32;i++){const o=document.createElement('option');o.value=i;o.textContent=dayraName(i)+' · '+(i*11.25)+'°';sel.appendChild(o);}
+  const st={i:2,yaw:-22.5*D2R,pts:[],u:0};
+  function setSel(i){st.i=i;sel.value=i;const az=i*11.25;
+    setLine(head,[new V(0,.08,0),pt(az,R,.08)]);
+    const A=(i<=16?az:360-az);const dec=Math.asin(Math.cos(A*D2R)*Math.cos(LAT*D2R))*R2D;
+    const pts=[];if(i!==0&&i!==16){for(let h=-180;h<=180;h+=1.5){const d=skyDir(0,dec,LAT,h);if(d.y>=-.002)pts.push(d.multiplyScalar(R));}}
+    st.pts=pts;st.u=0;const has=pts.length>1;path.visible=mover.visible=lRise.visible=lSet.visible=mRise.visible=mSet.visible=has;
+    if(has){setLine(path,pts);const nm=DAYRA_E[(i<16?i:32-i)-1];mRise.position.copy(pt(A,R,.05));mSet.position.copy(pt(360-A,R,.05));lRise.userData.set('مطلع '+nm);lSet.userData.set('مغيب '+nm);lRise.position.copy(pt(A,R,1.1));lSet.position.copy(pt(360-A,R,1.1));
+      mRise.scale.setScalar(i<16?1.4:1);mSet.scale.setScalar(i>16?1.4:1);}
+    const k=i===0?'الشمال: الجاه (النجم القطبي) ثابت لا يطلع ولا يغيب.':i===16?'الجنوب: القطب الجنوبي لا يدل عليه نجم ولا يظهر في سماء الإمارات.':(i<16?'الشرق: المركب يتجه إلى موضع طلوع النجم.':'الغرب: المركب يتجه إلى موضع غياب النجم.');
+    $('#fRead').innerHTML='<span>الخن <b class="num">'+(i+1)+'</b> من 32 · <b>'+dayraName(i)+'</b> · الاتجاه <b class="num">'+az+'°</b> من الشمال</span><span>'+k+(has?' النجم الذي يطلع هنا ميله نحو <span class="num">'+dec.toFixed(1)+'°</span>.':'')+'</span>';}
+  sel.onchange=()=>setSel(+sel.value);$('#fNext').onclick=()=>setSel((st.i+1)%32);setSel(2);
+  S.tick=dt=>{const tgt=-st.i*11.25*D2R;let d=tgt-st.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));st.yaw+=d*Math.min(1,dt*3);ship.rotation.y=st.yaw;
+    if(st.pts.length>1){st.u=(st.u+dt*(RM?0:.12))%1;const f=st.u*(st.pts.length-1),j=Math.floor(f);mover.position.lerpVectors(st.pts[j],st.pts[Math.min(j+1,st.pts.length-1)],f-j);}};
+}
+
+/* ---------- Scene G: khann, isba' and the altitude of al-Jah ---------- */
+function sceneG(){
+  const S=Dome($('#stG'),{cam:[9,7,11],target:[0,3,-4],fig:.6});const sc=S.scene,R=S.R;const ISB=11.25/7;
+  const w=new THREE.Mesh(new THREE.RingGeometry(1.2,R,48,1,(90-11.25)*D2R,11.25*D2R),new THREE.MeshBasicMaterial({color:COL.gold,transparent:true,opacity:.18,side:THREE.DoubleSide,depthWrite:false}));w.rotation.x=-Math.PI/2;w.position.y=.03;sc.add(w);
+  for(let k=0;k<=7;k++){const az=k*ISB*D2R;sc.add(line([new V(Math.sin(az)*1.2,.05,-Math.cos(az)*1.2),new V(Math.sin(az)*R,.05,-Math.cos(az)*R)],k%7===0?COL.gold:COL.ink,{opacity:k%7===0?1:.55}));}
+  const lw=makeLabel('خنّ واحد = 11.25° = 7 أصابع','#f2c14e',.5);const am=5.6*D2R;lw.position.set(Math.sin(am)*R*.62+1.6,.5,-Math.cos(am)*R*.62);sc.add(lw);
+  const pol=star(COL.gold,.9);sc.add(pol);const lp=makeLabel('الجاه','#f2c14e',.55);sc.add(lp);
+  const arcL=line([new V(),new V()],COL.teal);sc.add(arcL);
+  const tg=new THREE.Group();sc.add(tg);
+  const la=makeLabel('','#5cc8c2',.5);sc.add(la);
+  const inp=$('#gLat'),out=$('#gLatO');
+  function draw(){const lat=+inp.value;out.textContent=lat+'°';
+    const P=new V(0,Math.sin(lat*D2R),-Math.cos(lat*D2R));pol.position.copy(P).multiplyScalar(R);lp.position.copy(pol.position).add(new V(0,.6,0));
+    const ap=[];for(let i=0;i<=60;i++){const a=lat*D2R*i/60;ap.push(new V(0,Math.sin(a)*R,-Math.cos(a)*R));}setLine(arcL,ap);
+    while(tg.children.length){const c=tg.children.pop();c.geometry.dispose();}
+    const n=Math.floor(lat/ISB+1e-6);for(let k=0;k<=n;k++){const a=k*ISB*D2R,dh=k%4===0;const r1=R*(dh?.9:.95),r2=R;tg.add(line([new V(0,Math.sin(a)*r1,-Math.cos(a)*r1),new V(0,Math.sin(a)*r2,-Math.cos(a)*r2)],dh?COL.gold:COL.teal,{opacity:dh?1:.8}));}
+    const isb=lat/ISB;la.userData.set('≈ '+isb.toFixed(1)+' إصبع');const mid=lat/2*D2R;la.position.set(1.4,Math.sin(mid)*R*.82,-Math.cos(mid)*R*.82);
+    $('#gRead').innerHTML='<span>ارتفاع الجاه فوق الأفق ≈ خط العرض = <b class="num">'+lat+'°</b></span><span>بالأصابع: '+lat+' ÷ 1.6 ≈ <b class="num">'+isb.toFixed(1)+'</b> إصبع = <b class="num">'+(isb/4).toFixed(1)+'</b> ذبان</span>';}
+  inp.oninput=draw;draw();
+}
+
+/* ---------- seasons ring (SVG) ---------- */
+function seasonsRing(){
+  const host=$('#ringG');if(!host)return;const cx=180,cy=180,r=128;
+  const ang=d=>(d-1)/365*360;const P=(a,rr)=>[cx+rr*Math.sin(a*D2R),cy-rr*Math.cos(a*D2R)];
+  const arcD=(d1,d2,rr)=>{const a1=ang(d1),a2=ang(d2),[x1,y1]=P(a1,rr),[x2,y2]=P(a2,rr);return'M'+x1.toFixed(1)+' '+y1.toFixed(1)+' A'+rr+' '+rr+' 0 '+((a2-a1)>180?1:0)+' 1 '+x2.toFixed(1)+' '+y2.toFixed(1);};
+  const MON=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'],ST=[1,32,60,91,121,152,182,213,244,274,305,335];
+  const SEA=[[46,90,'#8fb0ff','المينة'],[91,120,'#b9a7ff','الخانجية'],[121,262,'#5cc8c2','الغوص الكبير'],[274,304,'#e98a6c','الردة'],[305,334,'#f2c14e','الرديدة']];
+  let s='<svg viewBox="0 0 360 360" role="img" aria-label="حلقة السنة البحرية ومواسم الغوص"><circle class="trk" cx="180" cy="180" r="'+r+'"/>';
+  ST.forEach((d,i)=>{const [x1,y1]=P(ang(d),r-16),[x2,y2]=P(ang(d),r+16);s+='<line x1="'+x1.toFixed(1)+'" y1="'+y1.toFixed(1)+'" x2="'+x2.toFixed(1)+'" y2="'+y2.toFixed(1)+'" stroke="#26324f" stroke-width="1.5"/>';const [tx,ty]=P(ang(d+15),r+30);s+='<text x="'+tx.toFixed(1)+'" y="'+ty.toFixed(1)+'" text-anchor="middle" dominant-baseline="middle">'+MON[i]+'</text>';});
+  SEA.forEach(([a,b,c,n])=>{s+='<path d="'+arcD(a,b,r)+'" fill="none" stroke="'+c+'" stroke-width="22"/>';});
+  const [qx1,qy1]=P(ang(258),r-14),[qx2,qy2]=P(ang(258),r+14);s+='<line x1="'+qx1.toFixed(1)+'" y1="'+qy1.toFixed(1)+'" x2="'+qx2.toFixed(1)+'" y2="'+qy2.toFixed(1)+'" stroke="#ece8dc" stroke-width="2.5"/>';
+  const [sx,sy]=P(ang(227),r);s+='<circle cx="'+sx.toFixed(1)+'" cy="'+sy.toFixed(1)+'" r="7" fill="#fff3cf" stroke="#0a0f1e" stroke-width="2"/>';
+  s+='<text class="big" x="180" y="128" text-anchor="middle">السنة البحرية</text>';
+  let y=154;SEA.forEach(([a,b,c,n])=>{s+='<rect x="222" y="'+(y-6)+'" width="10" height="10" rx="2" fill="'+c+'"/><text x="214" y="'+y+'" text-anchor="end" dominant-baseline="middle">'+n+'</text>';y+=18;});
+  s+='<circle cx="227" cy="'+(y-1)+'" r="5" fill="#fff3cf"/><text x="214" y="'+y+'" text-anchor="end" dominant-baseline="middle">طلوع سهيل 15 أغسطس</text>';
+  s+='<rect x="222" y="'+(y+12)+'" width="10" height="3" fill="#ece8dc"/><text x="214" y="'+(y+18)+'" text-anchor="end" dominant-baseline="middle">القفال (15 إلى 23 سبتمبر)</text></svg>';
+  host.innerHTML=s;
+}
+
+function init(){seasonsRing();[sceneA,sceneB,sceneC,sceneD,sceneE,sceneF,sceneG].forEach(f=>{try{f();}catch(e){console.error(e);}});}
+const fr=document.fonts&&document.fonts.ready;
+Promise.race([fr||Promise.resolve(),new Promise(r=>setTimeout(r,2500))]).then(init);
+})();
+</script>

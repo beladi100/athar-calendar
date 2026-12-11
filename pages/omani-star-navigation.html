@@ -1,0 +1,899 @@
+<title>ملاحة النجوم العُمانية</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: a navigator's chart table (3D) on top, the captain's sky beside the voyage log, then reference bands: stars, seasons & durur, tools */
+:root{
+  --bg:#edf0ee; --surface:#ffffff; --ink:#14212b; --muted:#56666e; --line:#d2dad9;
+  --gold:#9c6a12; --ne:#2a73ad; --sw:#b85f22; --closed:#a33a3a; --ok:#2e7d4f;
+  --night:#0a1622;
+  --f-display:"Reem Kufi",Arabic,Tahoma,sans-serif;
+  --f-body:Arabic,Tahoma,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0c151c; --surface:#13212b; --ink:#e5ecef; --muted:#93a4ad; --line:#24343f;
+  --gold:#e2ad4e; --ne:#62aee6; --sw:#e8914f; --closed:#e46a6a; --ok:#5cc489; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0c151c; --surface:#13212b; --ink:#e5ecef; --muted:#93a4ad; --line:#24343f;
+  --gold:#e2ad4e; --ne:#62aee6; --sw:#e8914f; --closed:#e46a6a; --ok:#5cc489; color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.75}
+.page{max-width:1120px;margin:0 auto;padding-block:28px 48px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  display:flex;flex-direction:column;gap:44px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;line-height:1.3}
+h1{font-size:clamp(2rem,5vw,3.1rem);font-weight:700}
+h2{font-size:1.6rem;font-weight:700}
+h3{font-size:1.1rem;font-weight:500}
+p{margin:0}
+.eyebrow{color:var(--gold);font-weight:600;font-size:.9rem}
+.lede{color:var(--muted);max-width:62ch;font-size:1.05rem;margin-top:10px}
+header{display:flex;flex-direction:column;gap:4px}
+
+.trip-bars{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.trip-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.trip-bar .kind{font-family:var(--f-display);font-weight:700;font-size:.95rem;min-width:7.5em;display:flex;align-items:center;gap:6px}
+.trip-bar .kind svg{width:20px;height:20px;color:var(--gold)}
+.trip-bar.land{border-color:color-mix(in srgb,var(--sw) 45%,var(--line))}
+.trip-bar.land .kind svg{color:var(--sw)}
+.trips{display:flex;flex-wrap:wrap;gap:8px}
+.info-btn{font:inherit;font-size:.9rem;font-weight:600;margin-inline-start:auto;padding:6px 14px;border-radius:8px;cursor:pointer;
+  border:1px solid var(--sw);background:transparent;color:var(--sw);display:flex;align-items:center;gap:6px}
+.info-btn[aria-expanded="true"]{background:var(--sw);color:var(--bg)}
+.info-btn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.info-btn i{font-style:normal;transition:transform .2s}
+.info-btn[aria-expanded="true"] i{transform:rotate(180deg)}
+.land-info{display:flex;flex-direction:column;gap:14px;margin-bottom:12px;padding:16px;border:1px solid color-mix(in srgb,var(--sw) 45%,var(--line));border-radius:12px;background:var(--surface)}
+.land-info>h3{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.land-info p.sub{color:var(--muted);font-size:.95rem}
+.land-info .steps{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:12px}
+.trips button{font:inherit;font-size:.92rem;padding:6px 14px;border-radius:999px;border:1px solid var(--line);
+  background:var(--surface);color:var(--ink);cursor:pointer}
+.trips button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.trips button:focus-visible,.controls button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+.stage{position:relative;height:min(64vh,560px);min-height:340px;border-radius:14px;overflow:hidden;background:var(--night)}
+.stage canvas{display:block;width:100%;height:100%;touch-action:pan-y;cursor:grab}
+.stage canvas:active{cursor:grabbing}
+#labels{position:absolute;inset:0;pointer-events:none}
+.lbl{position:absolute;transform:translate(-50%,-130%);white-space:nowrap;font-size:.78rem;font-weight:600;
+  color:#f4ead4;background:rgba(10,22,34,.72);padding:0 7px;border-radius:6px}
+.lbl.stop{color:#ffd98a;font-weight:500;font-size:.72rem}
+.lbl.sea{background:none;color:rgba(190,215,235,.55);font-weight:500;font-size:.85rem}
+.hint{position:absolute;bottom:10px;left:12px;font-size:.75rem;color:rgba(220,230,240,.6)}
+.windtag{position:absolute;top:12px;right:12px;font-size:.85rem;color:#f4ead4;background:rgba(10,22,34,.72);
+  padding:4px 10px;border-radius:8px;display:flex;align-items:center;gap:8px}
+.windtag i{display:inline-block;width:10px;height:10px;border-radius:50%}
+.daytag{position:absolute;top:12px;left:12px;font-size:.85rem;color:#f4ead4;background:rgba(10,22,34,.72);padding:4px 10px;border-radius:8px;font-variant-numeric:tabular-nums}
+
+.controls{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;margin-top:14px}
+.controls button{font:inherit;padding:6px 16px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.controls label{white-space:nowrap}
+#month{flex:1 1 220px;accent-color:var(--gold)}
+.chip{font-size:.85rem;font-weight:600;padding:3px 12px;border-radius:999px;border:1px solid currentColor}
+.chip.ok{color:var(--ok)} .chip.bad{color:var(--sw)} .chip.closed{color:var(--closed)}
+
+.panel{display:grid;grid-template-columns:1.1fr 1fr;gap:18px;margin-top:18px}
+.panel>div{min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 18px;display:flex;flex-direction:column;gap:10px}
+.panel p{color:var(--muted)}
+dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0}
+dt{color:var(--muted);font-size:.9rem} dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums}
+.stops{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:0;padding:0}
+.stops li{font-size:.85rem;padding:2px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+.stops li.done{color:var(--ink);border-color:var(--muted)}
+.stops li.now{background:var(--gold);border-color:var(--gold);color:var(--bg);font-weight:600}
+.legs{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-direction:column;gap:2px;font-size:.88rem}
+.legs li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 12px;border-bottom:1px dashed var(--line);padding:3px 0}
+.legs li span:last-child{font-variant-numeric:tabular-nums;color:var(--muted)}
+.legs li.now span:first-child{color:var(--gold);font-weight:600}
+#sky{width:100%;height:230px;display:block;border-radius:8px;background:var(--night)}
+
+section.band{display:flex;flex-direction:column;gap:16px}
+.band>p.sub{color:var(--muted);max-width:68ch}
+
+.howto{display:grid;grid-template-columns:1.25fr 1fr;gap:24px;align-items:start}
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px;counter-reset:s}
+.steps li{counter-increment:s;display:grid;grid-template-columns:34px 1fr;gap:12px;align-items:start}
+.steps li::before{content:counter(s);font-family:var(--f-display);font-weight:700;width:30px;height:30px;border-radius:50%;
+  display:grid;place-items:center;background:var(--gold);color:var(--bg);font-size:.95rem}
+.steps b{display:block}
+.steps span{color:var(--muted)}
+.rose{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.rose svg{width:100%;max-width:360px;height:auto}
+.rose p{color:var(--muted);font-size:.88rem;text-align:center}
+
+.stars{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.star{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:4px}
+.star h3{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.star h3 small{font-family:var(--f-body);font-size:.8rem;color:var(--muted);font-weight:400}
+.star p{color:var(--muted);font-size:.93rem}
+.star .tag{align-self:flex-start;font-size:.75rem;font-weight:600;padding:1px 9px;border-radius:999px;border:1px solid currentColor}
+.tag.n{color:var(--ne)} .tag.s{color:var(--sw)} .tag.d{color:var(--gold)}
+
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:720px;font-size:.92rem}
+th,td{text-align:right;padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--muted);font-size:.85rem}
+tr:last-child td{border-bottom:0}
+td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+table.mini{min-width:0;font-size:.84rem}
+table.mini th,table.mini td{padding:6px 10px}
+table.mini tr.now td{background:color-mix(in srgb,var(--gold) 18%,transparent)}
+table.mini td.sun{color:var(--sw);font-weight:600}
+table.mini td.dawn{color:var(--ne);font-weight:600}
+td b{font-weight:600}
+
+.cal-wrap{overflow-x:auto}
+.cal{display:grid;grid-template-columns:170px repeat(12,minmax(34px,1fr));gap:3px;min-width:620px;font-size:.8rem}
+.cal .h{color:var(--muted);text-align:center;font-variant-numeric:tabular-nums}
+.cal .dar{color:var(--gold);text-align:center;font-weight:600;font-variant-numeric:tabular-nums}
+.cal .r{font-weight:600;padding-inline-end:6px;white-space:nowrap;align-self:center}
+.cal .c{height:26px;border-radius:4px;background:var(--line);opacity:.45}
+.cal .c.on{opacity:1}
+.legend{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:.88rem;color:var(--muted)}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend i{width:14px;height:14px;border-radius:3px;display:inline-block}
+.note{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;color:var(--muted);max-width:80ch}
+.note b{color:var(--ink)}
+
+.tools{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+.tool{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:6px}
+.tool svg{width:40px;height:40px;color:var(--gold)}
+.tool p{color:var(--muted);font-size:.93rem}
+footer{color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);padding-top:14px}
+
+@media (max-width:760px){
+  .panel,.howto{grid-template-columns:1fr}
+  .stage{height:440px}
+}
+/*athar-theme:start*/
+/* Athar shared theme: the look of the main app (التقويم العربي.html).
+   Edit here, then run pages\build.ps1: it copies this block into every star page,
+   rebuilds the .offline copies and re-embeds them in the main app.
+   Inside the app the font comes from the main page; this @font-face is for opening a page on its own. */
+@font-face{font-family:Arabic;src:url("../ibn-omaira-calendar/assets/fonts/noto-arabic.ttf") format("truetype");font-display:swap}
+:root{
+  --a-green:#14654e; --a-deep:#104b3b; --a-mint:#eaf5ef; --a-line:#e2eae5; --a-ink:#233f34;
+  --a-muted:#74837b; --a-paper:#f6f8f5; --a-card:#ffffff; --a-gold:#d7b36e; --a-gold-ink:#8a6a2a;
+  --a-blue:#2a73ad; --a-bad:#b3261e;
+  --a-font:Arabic,Tahoma,"Segoe UI",sans-serif;
+  --a-fs:18px; --a-fs-sm:16px; --a-fs-xs:15px; --a-lh:1.8;
+  --a-h1:36px; --a-h2:25px; --a-h3:19px;
+  --a-radius:14px; --a-radius-sm:9px; --a-pad:23px; --a-gap:24px;
+  --f-display:var(--a-font); --f-body:var(--a-font);
+}
+body{font-family:var(--a-font);font-size:var(--a-fs);line-height:var(--a-lh)}
+h1,h2,h3{font-family:var(--a-font);font-weight:650;line-height:1.5}
+h1{font-size:var(--a-h1)} h2{font-size:var(--a-h2)} h3{font-size:var(--a-h3)}
+button,select,input,textarea{font-family:inherit}
+@media (max-width:640px){:root{--a-h1:28px;--a-h2:22px;--a-pad:18px;--a-gap:18px}}
+/*athar-theme:end*/
+/* Omani star navigation on the app theme: light only, green accents; data colors (NE/SW/closed) kept. */
+:root:root:root{--bg:var(--a-paper);--surface:var(--a-card);--ink:var(--a-ink);--muted:var(--a-muted);--line:var(--a-line);
+  --gold:var(--a-gold-ink);--ne:var(--a-blue);--sw:#b85f22;--closed:#a33a3a;--ok:var(--a-green);color-scheme:light}
+.page{gap:40px}
+h1{font-size:var(--a-h1)} h2{font-size:var(--a-h2)} h3{font-size:var(--a-h3);font-weight:650}
+.eyebrow{color:var(--a-green);font-size:var(--a-fs-xs)}
+.lede{font-size:var(--a-fs)}
+.panel>div,.star,.tool,.note,.rose,.land-info,.trip-bar,.tbl-wrap,.stage{border-radius:var(--a-radius)}
+.panel>div,.tool,.land-info{padding:var(--a-pad)}
+.controls button,.info-btn{border-radius:var(--a-radius-sm);font-size:var(--a-fs-sm)}
+.trips button,.star p,.tool p,.rose p,.legend,dt,table,.land-info p.sub,.legs,.note,footer{font-size:var(--a-fs-sm)}
+.chip,.stops li,.star .tag,th,table.mini,.star h3 small,.cal{font-size:var(--a-fs-xs)}
+.trips button[aria-pressed="true"],.stops li.now,.steps li::before{background:var(--a-green);border-color:var(--a-green);color:#fff}
+</style>
+
+<div class="page" dir="rtl" lang="ar">
+  <header>
+    <p class="eyebrow">من مسقط إلى البصرة وجدة وزنجبار وجزر القمر والهند، وبرًّا إلى مكة</p>
+    <h1>ملاحة النجوم العُمانية</h1>
+    <p class="lede">يعرف النوخذة موقعه من ارتفاع النجم فوق الأفق، ويعرف وقت السفر من اتجاه الريح وعدّ الدرور. اختر رحلة لتشاهد السفينة تبحر وتتوقف في الموانئ، أو القافلة تسير في البر، وتتغير معها السماء التي يراها الربان أو الدليل.</p>
+  </header>
+
+  <section aria-label="خريطة الرحلات ثلاثية الأبعاد">
+    <div class="trip-bars">
+      <div class="trip-bar sea"><span class="kind"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 17h18l-3 4H6z"/><path d="M12 3v14M12 4l7 11h-7"/></svg>السفر البحري</span><div class="trips" id="trips" role="group" aria-label="رحلات بحرية"></div></div>
+      <div class="trip-bar land"><span class="kind"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 20v-6M8 20v-6M15 20v-6M19 20v-6"/><path d="M3 14c0-3 2-4 4-4 1-3 3-4 5-4s4 2 4 5h2l2-3 2 1-2 4v1z"/></svg>السفر البري</span><div class="trips" id="tripsLand" role="group" aria-label="رحلات برية"></div>
+        <button type="button" class="info-btn" id="landInfoBtn" aria-expanded="false" aria-controls="landInfo">بيانات الرحلة البرية <i aria-hidden="true">▾</i></button></div>
+    </div>
+    <div class="land-info" id="landInfo" hidden>
+      <h3>الرحلة البرية: مسقط ← مكة ← مسقط</h3>
+      <div class="tbl-wrap"><table id="tblLand"></table></div>
+      <h3>منازل الشمس والنجوم الطالعة في الرحلة البرية</h3>
+      <div class="tbl-wrap"><table id="tbl2Land"></table></div>
+      <h3>الملاحة البرية: كيف يهتدي دليل القافلة؟</h3>
+      <p class="sub">في البر لا يقيس الدليل ارتفاع النجم بالكمال كما يفعل النوخذة، بل يحفظ مطالع النجوم ومغاربها وعلامات الأرض، ويسير من بئر إلى بئر.</p>
+      <ol class="steps">
+        <li><div><b>الجاه وبنات نعش للشمال</b><span>يعرف الدليل الشمال بالجاه ليلًا. في الذهاب إلى مكة يتجه جنوب غرب، فيبقى الجاه خلف كتفه الأيمن. وفي العودة يتجه شرقًا وشمال شرق، فيكون الجاه أمامه إلى اليسار.</span></div></li>
+        <li><div><b>سهيل للجنوب</b><span>يطلع سهيل في الجنوب، ويرتفع أكثر كلما اقتربت القافلة من الحجاز. طلوعه في أغسطس علامة على انكسار الحر.</span></div></li>
+        <li><div><b>المطالع والمغارب</b><span>يتجه الدليل نحو مغيب نجم معيّن، مثل الثريا أو الجوزاء، وهي الأسماء نفسها التي في أخنان بيت الإبرة.</span></div></li>
+        <li><div><b>الآبار والمنازل</b><span>الطريق سلسلة من الموارد المعروفة: مياه الظاهرة، ثم واحة الأحساء، ثم آبار نجد. لا يقطع الدليل الربع الخالي، بل يسير على طرفه الشمالي.</span></div></li>
+        <li><div><b>السير ليلًا</b><span>في الحر تسير القافلة من العصر إلى الضحى وترتاح في الظهيرة، ولذلك يعتمد الدليل على النجوم أكثر من الشمس. وتقطع الإبل نحو 40 – 50 كم في اليوم.</span></div></li>
+      </ol>
+    </div>
+    <div class="stage" id="stage">
+      <canvas id="gl" aria-label="خريطة ثلاثية الأبعاد للمحيط الهندي والخليج وسفينة تبحر"></canvas>
+      <div id="labels"></div>
+      <div class="windtag"><i id="windDot"></i><span id="windTag"></span></div>
+      <div class="daytag" id="dayTag"></div>
+      <div class="hint">اسحب لتدوير المشهد · استخدم عجلة الفأرة للتقريب</div>
+    </div>
+    <div class="controls">
+      <button id="play" type="button">إيقاف مؤقت</button>
+      <button id="viewBtn" type="button">الخريطة كاملة</button>
+      <label for="month">الشهر: <b id="monthName"></b></label>
+      <input type="range" id="month" min="1" max="12" step="1" value="12">
+      <span class="chip" id="chip"></span>
+    </div>
+    <div class="panel">
+      <div>
+        <h3 id="tripTitle"></h3>
+        <p id="tripText"></p>
+        <dl>
+          <dt>المغادرة</dt><dd id="tripDep"></dd>
+          <dt>المغادرة بالدرور</dt><dd id="tripDarDep"></dd>
+          <dt>مدة الرحلة</dt><dd id="tripDur"></dd>
+          <dt>المسافة</dt><dd id="tripKm"></dd>
+          <dt id="windLbl">سرعة الرياح</dt><dd id="windNow"></dd>
+          <dt>الوصول بالدرور</dt><dd id="tripDarArr"></dd>
+          <dt>السماء الآن</dt><dd id="skyNow"></dd>
+          <dt>موقع السفينة</dt><dd id="pos"></dd>
+          <dt>ارتفاع الجاه</dt><dd id="polaris"></dd>
+        </dl>
+        <div><b style="font-size:.9rem">المحطات</b>
+          <ul class="stops" id="stops"></ul></div>
+        <div><b style="font-size:.9rem">الأيام والمسافة بين المحطات</b>
+          <ul class="legs" id="legs"></ul>
+          <p style="font-size:.82rem;margin-top:6px" id="legsNote">الميل البحري = 1.852 كم، وهو وحدة القياس في الملاحة، والعقدة = ميل بحري في الساعة. المسافات وسرعات الرياح تقريبية ومتوسطة.</p></div>
+        <div><b style="font-size:.9rem">منازل الشمس والنجوم أثناء الرحلة</b>
+          <p id="planNote" style="font-size:.82rem;margin:2px 0 6px"></p>
+          <div class="tbl-wrap"><table class="mini" id="planTbl"></table></div></div>
+      </div>
+      <div>
+        <h3 id="skyTitle">السماء التي يراها الربان الآن</h3>
+        <canvas id="sky"></canvas>
+        <p id="skyText"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band">
+    <h2>كيف يهتدون بالنجوم؟</h2>
+    <div class="howto">
+      <ol class="steps">
+        <li><div><b>يقيس ارتفاع النجم</b><span>يمسك الربان خيط الكمال بأسنانه، ويضع أسفل اللوح على خط الأفق وأعلاه على نجم الجاه.</span></div></li>
+        <li><div><b>يحوّل القياس إلى موقع</b><span>طول الخيط يعطي الارتفاع بالأصابع (الإصبع نحو 1.6 درجة). ارتفاع الجاه يساوي تقريبًا خط عرض السفينة.</span></div></li>
+        <li><div><b>يقارن بالرهمانية</b><span>الكتاب يذكر كم إصبعًا يكون النجم عند كل ميناء. يبحر شمالًا أو جنوبًا حتى يبلغ هذا الرقم، ثم يتجه شرقًا أو غربًا نحو الميناء.</span></div></li>
+        <li><div><b>جنوب خط الاستواء</b><span>يختفي الجاه تحت الأفق قرب زنجبار وجزر القمر، فيقيسون سهيلًا والحمارين بالطريقة نفسها.</span></div></li>
+        <li><div><b>لمعرفة الاتجاه</b><span>يراقبون أين تطلع النجوم وأين تغيب على الأفق. هذه المطالع والمغارب هي أسماء الأخنان الـ32 في بيت الإبرة.</span></div></li>
+      </ol>
+      <div class="rose">
+        <svg id="rose" viewBox="-185 -185 370 370" role="img" aria-label="وردة الأخنان الـ32 بأسماء النجوم"></svg>
+        <p>الشرق: مطالع النجوم. الغرب: مغاربها. 32 خنًا، كل خن 11.25 درجة.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band">
+    <h2>النجوم التي اعتمد عليها البحّارة</h2>
+    <p class="sub">بعض النجوم تُقاس لمعرفة خط العرض، وبعضها يُرصد عند طلوعه أو مغيبه لمعرفة الاتجاه، وبعضها يدل على المواسم.</p>
+    <div class="stars">
+      <div class="star"><h3>الجاه <small>النجم القطبي</small></h3><span class="tag n">شمال · خط العرض</span><p>ثابت تقريبًا فوق الشمال. ارتفاعه يساوي خط العرض، وهو أهم نجم في القياس شمال خط الاستواء.</p></div>
+      <div class="star"><h3>الفرقدان <small>في الدب الأصغر</small></h3><span class="tag n">شمال · خط العرض</span><p>نجمان يدوران حول الجاه. يقيسونهما في أوقات محددة لتصحيح قياس الجاه أو بدلًا منه.</p></div>
+      <div class="star"><h3>بنات نعش <small>الدب الأكبر</small></h3><span class="tag n">شمال · اتجاه</span><p>تدور حول القطب وتدل على جهة الشمال، ومطلعها ومغيبها خنّان في البوصلة.</p></div>
+      <div class="star"><h3>سهيل <small>Canopus</small></h3><span class="tag s">جنوب · خط العرض</span><p>ثاني ألمع نجم في السماء. يُقاس في البحار الجنوبية، وطلوعه في أغسطس هو بداية عدّ الدرور.</p></div>
+      <div class="star"><h3>الحماران <small>ألفا وبيتا قنطورس</small></h3><span class="tag s">جنوب · خط العرض</span><p>نجمان جنوبيان لامعان، يُعتمد عليهما مع سهيل بعد اختفاء الجاه قرب زنجبار وجزر القمر.</p></div>
+      <div class="star"><h3>الثريا <small>Pleiades</small></h3><span class="tag d">اتجاه · مواسم</span><p>مطلعها ومغيبها خنّان في البوصلة، وظهورها أو غيابها عند الفجر علامة على تغيّر المواسم.</p></div>
+      <div class="star"><h3>النسر الطائر <small>Altair</small></h3><span class="tag d">شرق وغرب</span><p>يطلع من الشرق تقريبًا ويغيب في الغرب، فيعطي خطّي الشرق والغرب في البوصلة.</p></div>
+      <div class="star"><h3>العيوق <small>Capella</small></h3><span class="tag d">شمال شرق</span><p>نجم لامع يطلع من الشمال الشرقي، ويُستعمل خنّه في رسم مسارات الإبحار.</p></div>
+      <div class="star"><h3>العقرب <small>قلب العقرب</small></h3><span class="tag d">جنوب شرق</span><p>يطلع من الجنوب الشرقي، وهو من نجوم الصيف التي يُعرف بها الاتجاه ليلًا.</p></div>
+    </div>
+  </section>
+
+  <section class="band">
+    <h2>مواسم السفر والعودة ومدة كل رحلة</h2>
+    <p class="sub">رياح المحيط الهندي تنقلب مرتين في السنة، والسفينة الشراعية تسافر مع الريح، لذلك لكل رحلة شهور محددة. المدد تقريبية وتتغير مع الريح وعدد أيام التوقف في الموانئ.</p>
+    <div class="tbl-wrap"><table id="tbl"></table></div>
+    <h3>منازل الشمس والنجوم الطالعة في كل رحلة</h3>
+    <p class="sub">مثال لكل رحلة بتاريخ مغادرة من موسمها. المنازل تتغير كل 13 يومًا تقريبًا، فالرحلة الطويلة تمر بعدة منازل.</p>
+    <div class="tbl-wrap"><table id="tbl2"></table></div>
+    <div class="note"><b>ما الدرور؟</b> تقويم بحري وزراعي خليجي يبدأ بطلوع نجم سهيل، نحو 15 أغسطس في عُمان. كل عشرة أيام تسمّى «درًّا»: الدر 10، ثم 20، ثم 30، وهكذا حتى نهاية السنة. يقول البحّار مثلًا «نسافر في الدر 100» بدل أن يذكر الشهر. طريقة العدّ تختلف قليلًا من منطقة إلى أخرى، والأرقام هنا محسوبة من 15 أغسطس.</div>
+    <div class="legend">
+      <span><i style="background:var(--ne)"></i>شمالية شرقية (نوفمبر – مارس)</span>
+      <span><i style="background:var(--sw)"></i>الكوس، جنوبية غربية (أبريل – مايو، سبتمبر – أكتوبر)</span>
+      <span><i style="background:var(--closed)"></i>الغلق: ذروة الكوس، البحر هائج (يونيو – أغسطس)</span>
+      <span><i style="background:var(--gold)"></i>موسم المغادرة</span>
+    </div>
+    <div class="cal-wrap"><div class="cal" id="cal"></div></div>
+  </section>
+
+  <section class="band">
+    <h2>أدوات الملاحة</h2>
+    <div class="tools">
+      <div class="tool">
+        <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2"><rect x="22" y="6" width="12" height="20" rx="1"/><path d="M28 16 L6 30"/><circle cx="6" cy="30" r="2" fill="currentColor"/><circle cx="14" cy="25" r="1.4" fill="currentColor"/><circle cx="19" cy="22" r="1.4" fill="currentColor"/></svg>
+        <h3>الكمال</h3>
+        <p>لوح خشبي صغير في وسطه خيط معقود. يقيس ارتفاع النجم فوق الأفق، فيعرف الربان خط العرض.</p>
+      </div>
+      <div class="tool">
+        <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2"><circle cx="20" cy="20" r="15"/><path d="M20 7 L23 20 L20 33 L17 20 Z" fill="currentColor" fill-opacity=".25"/><path d="M20 3v3M20 34v3M3 20h3M34 20h3"/></svg>
+        <h3>بيت الإبرة (البوصلة)</h3>
+        <p>مقسومة إلى 32 خنًا تحمل أسماء مطالع النجوم ومغاربها. يعتمدون عليها حين يغيم الجو وتختفي النجوم.</p>
+      </div>
+      <div class="tool">
+        <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10 C14 7 8 7 4 8 V32 C8 31 14 31 20 34 C26 31 32 31 36 32 V8 C32 7 26 7 20 10 Z"/><path d="M20 10 V34"/><path d="M9 15h6M9 20h6M25 15h6M25 20h6"/></svg>
+        <h3>الرهمانيات</h3>
+        <p>كتب إرشاد بحري فيها ارتفاعات النجوم عند الموانئ، والمسافات، ومواعيد المواسم، ومواضع الشعاب. من أشهر مؤلفيها أحمد بن ماجد وسليمان المهري.</p>
+      </div>
+      <div class="tool">
+        <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 3 V22" stroke-dasharray="3 3"/><path d="M15 22 h10 l-2 13 h-6 Z" fill="currentColor" fill-opacity=".25"/></svg>
+        <h3>البلد (ثقل القياس)</h3>
+        <p>ثقل من الرصاص مربوط بحبل يُلقى في الماء لقياس العمق، ويخرج بطين أو رمل يدل على نوع القاع وقرب الساحل.</p>
+      </div>
+      <div class="tool">
+        <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 28 q5-4 10 0 t10 0 t10 0"/><path d="M10 12 q4-4 8 0 q4-4 8 0"/><path d="M28 32 q3-6 6-2"/></svg>
+        <h3>علامات البحر</h3>
+        <p>لون الماء، وأنواع الطيور، والأعشاب الطافية، والحيّات البحرية قرب سواحل الهند. كلها تدل على قرب اليابسة.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>الخريطة تقريبية للتوضيح. مواعيد المواسم ومدد الرحلات تختلف من ميناء إلى آخر ومن عصر إلى آخر.</footer>
+</div>
+
+<script src="vendor/three.min.js"></script>
+<script>
+(function(){
+const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const MONTHS=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+function season(m){ if([11,12,1,2,3].includes(m)) return 'ne'; if(m===4||m===5) return 'sw1'; if(m>=6&&m<=8) return 'closed'; return 'sw2'; }
+const SEASON={
+  ne:{name:'رياح شمالية شرقية',dir:[-1,-1],col:0x7cc0ff,css:'--ne'},
+  sw1:{name:'بداية الكوس (جنوبية غربية)',dir:[1,1],col:0xffb070,css:'--sw'},
+  closed:{name:'ذروة الكوس: البحر هائج',dir:[1,1],col:0xff6f6f,css:'--closed'},
+  sw2:{name:'نهاية الكوس (جنوبية غربية)',dir:[1,1],col:0xffb070,css:'--sw'}
+};
+
+/* ---------- durur (10-day counts from Suhail rising, 15 Aug) ---------- */
+function dayIdx(m,d){const y=(m>8||(m===8&&d>=15))?2025:2026; return Math.round((Date.UTC(y,m-1,d)-Date.UTC(2025,7,15))/864e5)+1}
+function wrap(i){return ((i-1)%365+365)%365+1}
+function dar(i){return Math.ceil(wrap(i)/10)*10}
+
+/* ---------- geography (lon, lat) ---------- */
+const LAND=[
+ // Arabia (with Qatar)
+ [[34,36],[47,36],[47.9,30],[48.5,28.5],[50,26.5],[50.8,25],[51.0,26.1],[51.4,26.1],[51.6,25.3],[51.6,24.2],[54.5,24.2],[56,25.6],[56.3,26.3],[56.4,24.8],[57.6,23.7],[58.6,23.5],[59.8,22.5],[58.8,20.5],[57.6,18.9],[55,17.1],[52.2,15.6],[48,14],[45,12.8],[43.5,12.7],[42.8,15],[39,21],[35,28]],
+ // Iran / Makran
+ [[48.3,36],[48.6,30.3],[50,29.8],[50.8,28.5],[51.5,27.8],[53,26.9],[54.8,26.5],[56.3,27.2],[57.2,25.8],[59,25.4],[61.6,25.2],[64,25.3],[66.6,25.4],[67.5,24],[68.6,23.3],[70.5,23],[70.5,36]],
+ // India
+ [[70.5,36],[70.5,23],[69,22.6],[70.2,21],[72.7,21.1],[72.9,19],[73.4,16.5],[74.4,14],[74.9,12.8],[75.8,11.2],[76.3,9.8],[77.5,8.1],[78.2,8.9],[79.3,10.3],[80.2,13],[80.3,15.5],[82.3,17],[86,20],[86,36]],
+ // Sri Lanka
+ [[79.8,9.8],[80.2,9.6],[81.9,7.5],[81.2,6.1],[80.1,6],[79.8,7.5]],
+ // East Africa
+ [[33,-14],[40.6,-14],[40.5,-10.8],[39.9,-10],[39.5,-8],[39.2,-6.6],[38.9,-5],[40,-3],[41.6,-1.7],[43.5,0.5],[46,2.2],[48,4.5],[49.5,7],[50.8,9.8],[51.3,11.8],[50,11.9],[48,11.2],[45,10.5],[43.3,11.6],[42.7,12.5],[40,15.5],[38.5,18],[37,22],[35,25],[33,28]],
+ // Madagascar (north tip)
+ [[49.3,-12],[49.9,-13.2],[50.2,-14],[47.9,-14],[48.3,-13.4],[48.8,-12.5]],
+ // Socotra
+ [[53.3,12.6],[54.5,12.7],[54.2,12.3],[53.5,12.3]],
+ // Zanzibar
+ [[39.2,-5.75],[39.55,-6.0],[39.5,-6.45],[39.3,-6.4]],
+ // Bahrain
+ [[50.45,26.28],[50.65,26.22],[50.62,25.82],[50.47,25.86]],
+ // Comoros: Grande Comore, Moheli, Anjouan, Mayotte
+ [[43.22,-11.35],[43.5,-11.5],[43.45,-11.95],[43.25,-11.9]],
+ [[43.6,-12.25],[43.85,-12.25],[43.8,-12.4],[43.6,-12.38]],
+ [[44.3,-12.1],[44.55,-12.15],[44.5,-12.35],[44.3,-12.3]],
+ [[45.05,-12.65],[45.25,-12.7],[45.2,-13.0],[45.05,-12.95]]
+];
+// [lon, lat, name, always-labelled]
+const PORTS={
+ muscat:[58.6,23.6,'مسقط',1], basra:[47.8,30.5,'البصرة',1], zanzibar:[39.35,-6.1,'زنجبار',1], comoros:[43.3,-11.7,'جزر القمر',1], calicut:[75.8,11.25,'كاليكوت',1],
+ sur:[59.5,22.75,'صور',0], salalah:[54.1,16.62,'ظفار',0], mogadishu:[45.3,1.85,'مقديشو',0], lamu:[40.9,-2.27,'لامو',0], mombasa:[39.5,-4.05,'ممباسا',0],
+ sohar:[56.7,24.5,'صحار',0], khasab:[56.27,26.2,'خصب',0], julfar:[55.9,25.5,'جلفار',0], bahrain:[50.55,26.05,'البحرين',0], kuwait:[48.15,29.37,'الكويت',0],
+ jeddah:[39.17,21.49,'جدة',1], aden:[45.03,12.8,'عدن',0], mocha:[43.25,13.32,'المخا',0],
+ // inland towns: 5th field = on land (marker sits on the plateau)
+ makkah:[39.83,21.42,'مكة',1,1], nizwa:[57.53,22.93,'نزوى',0,1], ibri:[56.52,23.23,'عبري',0,1], buraimi:[55.78,24.25,'البريمي',0,1],
+ hasa:[49.59,25.38,'الأحساء',0,1], riyadh:[46.72,24.63,'الرياض',0,1], duwadmi:[44.39,24.5,'الدوادمي',0,1], taif:[40.42,21.27,'الطائف',0,1]
+};
+const ROUTES={
+ africa:[[58.7,23.75],[59.7,22.95],[60.1,22.3],[59.6,21.0],[57.8,18.4],[54.3,16.2],[52.4,13.4],[52.0,10.8],[50.2,6.2],[46.0,1.6],[41.7,-2.6],[40.0,-4.2],[39.75,-6.1],[40.5,-8.5],[42.0,-10.8],[43.05,-11.65]],
+ india:[[58.7,23.75],[61,22.4],[65.5,19],[70.5,15],[75.3,11.4]],
+ gulf:[[58.6,23.75],[57.6,24.2],[56.9,24.6],[56.6,25.6],[56.5,26.55],[55.6,25.95],[53.5,26.1],[51.0,26.45],[49.6,28.2],[48.5,29.3],[48.0,30.35]],
+ redsea:[[58.7,23.75],[59.7,22.95],[60.1,22.3],[59.6,21.0],[57.8,18.4],[54.3,16.2],[51.5,14.6],[48.0,13.4],[45.1,12.45],[43.4,12.3],[42.2,14.0],[41.6,15.2],[40.3,17.0],[39.2,19.0],[38.25,21.0],[38.45,21.45]],
+ land:[[58.45,23.45],[57.53,22.93],[56.52,23.23],[55.78,24.25],[55.3,23.95],[53.5,23.6],[51.5,23.9],[50.3,24.8],[49.59,25.38],[48.2,25.0],[46.72,24.63],[44.39,24.5],[42.6,23.6],[41.3,22.3],[40.42,21.27],[39.83,21.42]]
+};
+const LANDH=0.42; // height of land routes above the extruded land
+const routeH=k=>k==='land'?LANDH:0.13;
+const TRIPS=[
+ {id:'toZan',label:'مسقط ← زنجبار ← جزر القمر',route:'africa',rev:false,month:12,ok:[11,12,1,2],
+  stops:['muscat','sur','salalah','mogadishu','lamu','mombasa','zanzibar','comoros'],
+  dep:'من أول نوفمبر إلى آخر يناير', win:[[11,1,1,31]], dur:[35,47],
+  durTxt:'30 – 40 يومًا إلى زنجبار، ثم 5 – 7 أيام إلى جزر القمر',
+  text:'تخرج السفن مع الرياح الشمالية الشرقية، فتدفعها الريح من الخلف على طول ساحل أفريقيا الشرقي، ثم تكمل من زنجبار جنوبًا إلى جزر القمر.'},
+ {id:'fromZan',label:'جزر القمر ← زنجبار ← مسقط',route:'africa',rev:true,month:4,ok:[4,5,9],
+  stops:['comoros','zanzibar','mombasa','lamu','mogadishu','salalah','sur','muscat'],
+  dep:'أبريل – مايو، أو سبتمبر', win:[[4,1,5,31],[9,1,9,30]], dur:[35,45],
+  durTxt:'35 – 45 يومًا مع التوقف في الموانئ',
+  text:'تنتظر السفن انقلاب الريح إلى الجنوبية الغربية (الكوس) فتعود بها شمالًا إلى عُمان، قبل اشتداده أو بعد هدوئه.'},
+ {id:'toInd',label:'مسقط ← كاليكوت',route:'india',rev:false,month:9,ok:[4,5,9],
+  stops:['muscat','calicut'], dep:'أبريل – مايو، أو سبتمبر', win:[[4,1,5,31],[9,1,9,30]], dur:[18,25],
+  durTxt:'18 – 25 يومًا',
+  text:'يُبحَر إلى الهند مع الكوس في أوله أو آخره، ويُتجنَّب وسطه (يونيو – أغسطس) لأن البحر يكون هائجًا وتُغلق الموانئ.'},
+ {id:'fromInd',label:'كاليكوت ← مسقط',route:'india',rev:true,month:1,ok:[12,1,2,3],
+  stops:['calicut','muscat'], dep:'من أول ديسمبر إلى آخر مارس', win:[[12,1,3,31]], dur:[20,30],
+  durTxt:'20 – 30 يومًا',
+  text:'تعود السفن من الهند محمّلة بالتوابل والأقمشة والأخشاب مع الرياح الشمالية الشرقية.'},
+ {id:'toBasra',label:'مسقط ← البصرة',route:'gulf',rev:false,month:11,ok:[1,2,3,4,5,6,7,8,9,10,11,12],
+  stops:['muscat','sohar','khasab','julfar','bahrain','kuwait','basra'],
+  dep:'معظم السنة، وأفضلها من أكتوبر إلى مايو', win:[[10,1,5,31]], dur:[15,25],
+  durTxt:'15 – 25 يومًا مع التوقف في الموانئ',
+  text:'رحلة داخل الخليج تمر بصحار ثم مضيق هرمز عند خصب، فجلفار والبحرين والكويت. تحمل التمور واللبان، وتعود بالحبوب والبضائع من البصرة.'},
+ {id:'fromBasra',label:'البصرة ← مسقط',route:'gulf',rev:true,month:2,ok:[1,2,3,4,5,6,7,8,9,10,11,12],
+  stops:['basra','kuwait','bahrain','julfar','khasab','sohar','muscat'],
+  dep:'معظم السنة، وأفضلها من أكتوبر إلى مايو', win:[[10,1,5,31]], dur:[12,20],
+  durTxt:'12 – 20 يومًا، تساعدها رياح الشمال',
+  text:'العودة من البصرة أسرع عادة، لأن رياح الشمال القادمة من العراق تدفع السفن نحو مضيق هرمز.'},
+ {id:'toJed',label:'مسقط ← ميناء جدة',route:'redsea',rev:false,month:12,ok:[11,12,1,2],
+  stops:['muscat','sur','salalah','aden','mocha','jeddah'],
+  dep:'من أول نوفمبر إلى آخر يناير', win:[[11,1,1,31]], dur:[25,35],
+  durTxt:'25 – 35 يومًا مع التوقف في عدن والمخا',
+  text:'تخرج السفن مع الرياح الشمالية الشرقية على ساحل عُمان وظفار حتى عدن، ثم تعبر باب المندب. في الشتاء تهب الريح في جنوب البحر الأحمر من الجنوب فتدفع السفن شمالًا نحو جدة. تحمل اللبان والتمور والبضائع، ويسافر معها الحجاج.'},
+ {id:'fromJed',label:'ميناء جدة ← مسقط',route:'redsea',rev:true,month:9,ok:[4,5,9],
+  stops:['jeddah','mocha','aden','salalah','sur','muscat'],
+  dep:'أبريل – مايو، أو سبتمبر', win:[[4,1,5,31],[9,1,9,30]], dur:[30,40],
+  durTxt:'30 – 40 يومًا مع التوقف في الموانئ',
+  text:'تنزل السفن جنوبًا في البحر الأحمر مع رياح الشمال، ثم تخرج من باب المندب وتسير مع الكوس في أوله أو آخره على ساحل ظفار حتى مسقط، وتتجنب ذروته (يونيو – أغسطس).'},
+ {id:'toMak',land:true,label:'مسقط ← مكة',route:'land',rev:false,month:11,ok:[10,11,12,1,2,3],
+  stops:['muscat','nizwa','ibri','buraimi','hasa','riyadh','duwadmi','taif','makkah'],
+  dep:'أبرد الأشهر من أكتوبر إلى مارس، والموعد الفعلي يتبع موسم الحج', win:[[10,1,3,31]], dur:[45,60],
+  durTxt:'45 – 60 يومًا على الإبل مع الراحة عند الآبار والواحات',
+  text:'قافلة حجاج تخرج من مسقط إلى نزوى وعبري، ثم البريمي، وتسير على طرف الرمال الشمالي إلى واحة الأحساء، ثم تعبر نجد إلى الطائف ومنها تنزل إلى مكة. يتقدم موعد الحج نحو 11 يومًا كل سنة لأنه يتبع التقويم الهجري، فالقافلة تخرج قبله بشهرين تقريبًا.'},
+ {id:'fromMak',land:true,label:'مكة ← مسقط',route:'land',rev:true,month:2,ok:[10,11,12,1,2,3,4],
+  stops:['makkah','taif','duwadmi','riyadh','hasa','buraimi','ibri','nizwa','muscat'],
+  dep:'بعد انتهاء الحج، وأيسرها حين يقع الحج في الشتاء', win:[[11,1,4,30]], dur:[45,60],
+  durTxt:'45 – 60 يومًا، وقد تطول إذا انتظرت القافلة غيرها في الأحساء',
+  text:'تعود القافلة بعد الحج على الطريق نفسه، وتحمل معها البضائع من الحجاز ونجد والأحساء. إذا وقع الحج في الصيف سارت ليلًا وقصّرت مراحلها في الحر.'}
+];
+/* ---------- typical wind speed (knots) by route and month ---------- */
+function windFor(route,m){
+  if(route==='land'){
+    if(m===12||m===1||m===2) return {k:[5,15],b:'2 – 4',name:'شتاء معتدل',note:'نهار معتدل وليل بارد، وأفضل وقت لسير القوافل'};
+    if(m>=5&&m<=9) return {k:[15,30],b:'4 – 6',name:'صيف حار وسموم',note:'حر شديد ورياح السموم والغبار، فتسير القوافل ليلًا وتقصر مراحلها'};
+    return {k:[8,18],b:'3 – 4',name:'اعتدال',note:'حر في الظهيرة، فتسير القافلة صباحًا ومساءً'};
+  }
+  if(route==='gulf'){
+    if(m===6||m===7) return {k:[15,30],b:'5 – 7',name:'الشمال الكبير (البوارح)',note:'رياح شمالية غربية قوية مغبرة'};
+    if(m===8||m===9) return {k:[5,15],b:'2 – 4',name:'رياح خفيفة متقلبة',note:'هدوء نسبي ورطوبة عالية'};
+    return {k:[10,20],b:'3 – 5',name:'رياح الشمال',note:'تهب من العراق نحو مضيق هرمز'};
+  }
+  const s=season(m);
+  if(s==='ne') return {k:[10,18],b:'3 – 4',name:'الشمالية الشرقية',note:'منتظمة ومعتدلة، وتضعف قرب خط الاستواء'};
+  if(s==='sw1') return {k:[8,15],b:'3 – 4',name:'بداية الكوس',note:'تبدأ خفيفة ثم تقوى'};
+  if(s==='closed') return {k:[25,35],b:'6 – 7',name:'ذروة الكوس',note:'أمواج عالية، والموانئ مغلقة'};
+  return {k:[12,20],b:'4 – 5',name:'نهاية الكوس',note:'تهدأ تدريجيًا'};
+}
+const kmh=k=>Math.round(k*1.852);
+function windTxt(w){return w.k[0]+' – '+w.k[1]+' عقدة ('+kmh(w.k[0])+' – '+kmh(w.k[1])+' كم/س)'}
+
+/* ---------- sun mansions & dawn-rising stars (same tables as the calendar) ---------- */
+const UN=[["الشرطان",32],["البطين",42],["الثريا",55],["الدبران",65],["الهقعة",77],["الهنعة",92],["الذراع",106],["النثرة",120],["الطرف",132],["الجبهة",143],["الزبرة",156],["الصرفة",167],["العواء",180],["السماك",196],["الغفر",209],["الزباني",221],["الإكليل",235],["القلب",247],["الشولة",258],["النعائم",271],["البلدة",285],["سعد الذابح",298],["سعد بلع",309],["سعد السعود",319],["سعد الأخبية",334],["الفرغ الأول",351],["الفرغ الثاني",5],["بطن الحوت",22]];
+const TWQ=[["الثريا",6,7],["الدبران",6,20],["الهقعة",7,3],["الهنعة",7,16],["الذراع",7,29],["النثرة",8,11],["الطرفة",8,24],["الجبهة",9,6],["الزبرة",9,20],["الصرفة",10,3],["العواء",10,16],["السماك",10,29],["الغفر",11,11],["الزبانا",11,24],["الإكليل",12,7],["القلب",12,20],["الشولة",1,2],["النعائم",1,15],["البلدة",1,28],["سعد الذابح",2,10],["سعد بلع",2,23],["سعد السعود",3,8],["سعد الأخبية",3,21],["المقدم",4,3],["المؤخر",4,16],["الرشاء",4,29],["الشرطين",5,12],["البطين",5,25]];
+const n360=x=>((x%360)+360)%360;
+function sunLon(ms){const n=(ms-Date.UTC(2000,0,1,12))/864e5, L=280.46+0.9856474*n, g=(357.528+0.9856003*n)*Math.PI/180;return n360(L+1.915*Math.sin(g)+0.02*Math.sin(2*g))}
+function sunMansion(ms){const yr=2000+(ms-Date.UTC(2000,0,1,12))/315576e5, s=n360(sunLon(ms)-(yr-2009)*50.29/3600);
+  for(let c=0;c<28;c++){const h=UN[c][1],u=UN[(c+1)%28][1]; if(n360(s-h)<n360(u-h)) return UN[c][0]} return UN[0][0]}
+function dawnStar(ms){const d=new Date(ms), key=(d.getUTCMonth()+1)*100+d.getUTCDate(); let best=null,bk=-1;
+  TWQ.forEach(q=>{const k=q[1]*100+q[2]; if(k<=key&&k>bk){bk=k;best=q[0]}});
+  if(!best){TWQ.forEach(q=>{const k=q[1]*100+q[2]; if(k>bk){bk=k;best=q[0]}})} return best}
+function fmtDate(ms){const d=new Date(ms);return d.getUTCDate()+' '+MONTHS[d.getUTCMonth()]}
+// one row per stretch where the sun's mansion and the dawn star stay the same
+function skyPlan(t,m){const start=Date.UTC(2026,m-1,1), D=Math.round((t.dur[0]+t.dur[1])/2), rows=[];
+  for(let i=0;i<=D;i++){const ms=start+i*864e5, s=sunMansion(ms), w=dawnStar(ms), last=rows[rows.length-1];
+    if(last&&last.sun===s&&last.dawn===w){last.d1=i;last.ms1=ms} else rows.push({d0:i,d1:i,ms0:ms,ms1:ms,sun:s,dawn:w})}
+  return {start,D,rows}}
+
+/* ---------- distances (great-circle along the drawn route) ---------- */
+function hav(a,b){const R=6371,r=Math.PI/180,dLa=(b[1]-a[1])*r,dLo=(b[0]-a[0])*r;
+  const h=Math.sin(dLa/2)**2+Math.cos(a[1]*r)*Math.cos(b[1]*r)*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
+function routeGeo(pts){const d=[];for(let i=0;i<pts.length-1;i++)for(let k=0;k<20;k++){const f=k/20;d.push([pts[i][0]+(pts[i+1][0]-pts[i][0])*f,pts[i][1]+(pts[i+1][1]-pts[i][1])*f])}
+  d.push(pts[pts.length-1]);const cum=[0];for(let i=1;i<d.length;i++)cum.push(cum[i-1]+hav(d[i-1],d[i]));return {d,cum,total:cum[cum.length-1]}}
+const r10=v=>(Math.round(v/10)*10).toLocaleString('en-US');
+function kmTxt(km,land){return r10(km)+' كم'+(land?'':' · '+r10(km/1.852)+' ميل بحري')}
+TRIPS.forEach(t=>{
+  const g=routeGeo(ROUTES[t.route]); t.km=g.total;
+  t.stopKm=t.stops.map((k,i)=>{
+    if(i===0) return 0; if(i===t.stops.length-1) return g.total;
+    const P=PORTS[k]; let bi=0,bd=1e9; g.d.forEach((q,j)=>{const dd=(q[0]-P[0])**2+(q[1]-P[1])**2; if(dd<bd){bd=dd;bi=j}});
+    return t.rev?g.total-g.cum[bi]:g.cum[bi]});
+});
+TRIPS.forEach(t=>{
+  t.darDep=t.win.map(w=>'الدر '+dar(dayIdx(w[0],w[1]))+' – '+dar(dayIdx(w[2],w[3]))).join(' أو ');
+  t.darArr=t.win.map(w=>'الدر '+dar(dayIdx(w[0],w[1])+t.dur[0])+' – '+dar(dayIdx(w[2],w[3])+t.dur[1])).join(' أو ');
+});
+
+buildRose(); buildCal(); buildTable(); buildTable2();
+
+const S=0.5;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function sx(lon){return (clamp(lon,34,86)-60)*S}
+function sy(lat){return (clamp(lat,-14,36)-12)*S}
+function inPoly(p,poly){let c=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const a=poly[i],b=poly[j];
+  if(((a[1]>p[1])!==(b[1]>p[1]))&&(p[0]<(b[0]-a[0])*(p[1]-a[1])/(b[1]-a[1])+a[0]))c=!c;}return c}
+function onLand(lon,lat){return LAND.some(P=>inPoly([lon,lat],P))}
+
+/* ---------- trip UI (works without 3D) ---------- */
+let trip=TRIPS[0], month=12, u=0, playing=!reduce, hold=0, lastStop=0;
+const tripsEl=document.getElementById('trips'), tripsLandEl=document.getElementById('tripsLand');
+TRIPS.forEach(t=>{const b=document.createElement('button');b.type='button';b.textContent=t.label;b.dataset.id=t.id;b.setAttribute('aria-pressed','false');
+  b.onclick=()=>selectTrip(t);(t.land?tripsLandEl:tripsEl).appendChild(b)});
+const landInfoBtn=document.getElementById('landInfoBtn'), landInfo=document.getElementById('landInfo');
+landInfoBtn.onclick=()=>{const open=landInfo.hidden; landInfo.hidden=!open; landInfoBtn.setAttribute('aria-expanded',open)};
+const monthIn=document.getElementById('month');
+monthIn.addEventListener('input',()=>{month=+monthIn.value;updateSeason()});
+const playBtn=document.getElementById('play');
+playBtn.onclick=()=>{playing=!playing;playBtn.textContent=playing?'إيقاف مؤقت':'تشغيل'};
+playBtn.textContent=playing?'إيقاف مؤقت':'تشغيل';
+const $=id=>document.getElementById(id);
+
+function renderStops(){
+  $('stops').innerHTML=trip.stops.map((k,i)=>'<li class="'+(i<lastStop?'done':i===lastStop?'now':'')+'">'+PORTS[k][2]+'</li>').join('');
+  $('legs').innerHTML=trip.stops.slice(1).map((k,i)=>'<li class="'+(i===lastStop?'now':'')+'"><span>'+PORTS[trip.stops[i]][2]+' ← '+PORTS[k][2]+'</span><span>'+legDays(trip.stopKm[i+1]-trip.stopKm[i])+' · '+kmTxt(trip.stopKm[i+1]-trip.stopKm[i],trip.land)+'</span></li>').join('')
+    +'<li style="border-bottom:0;font-weight:600"><span>المجموع</span><span>'+trip.dur[0]+' – '+trip.dur[1]+' يومًا · '+kmTxt(trip.km,trip.land)+'</span></li>';
+}
+// days for one leg: share of the trip's total days, by distance (includes time in port)
+function legDays(km){const a=Math.max(1,Math.round(trip.dur[0]*km/trip.km)), b=Math.max(a,Math.round(trip.dur[1]*km/trip.km));
+  if(a===b&&a===1) return 'يوم واحد'; if(a===b&&a===2) return 'يومان';
+  const n=a===b?String(a):a+' – '+b; return n+' '+(b<=10?'أيام':'يومًا');
+}
+function fillTripText(){
+  $('tripTitle').textContent=trip.label; $('tripText').textContent=trip.text;
+  $('tripDep').textContent=trip.dep; $('tripDarDep').textContent=trip.darDep;
+  $('tripDur').textContent=trip.durTxt; $('tripDarArr').textContent=trip.darArr;
+  $('tripKm').textContent='نحو '+kmTxt(trip.km,trip.land);
+  $('windLbl').textContent=trip.land?'الطقس والرياح':'سرعة الرياح';
+  $('skyTitle').textContent=trip.land?'السماء التي يراها دليل القافلة الآن':'السماء التي يراها الربان الآن';
+  $('legsNote').textContent=trip.land
+    ? 'المسافات تقريبية على طريق القوافل، وتقطع الإبل نحو 40 – 50 كم في اليوم. الأيام تشمل الراحة عند الآبار والواحات.'
+    : 'الميل البحري = 1.852 كم، وهو وحدة القياس في الملاحة، والعقدة = ميل بحري في الساعة. المسافات وسرعات الرياح تقريبية ومتوسطة.';
+}
+let plan=null, planRow=-1;
+function renderPlan(){
+  plan=skyPlan(trip,month); planRow=-1;
+  $('planNote').textContent='مثال: مغادرة في 1 '+MONTHS[month-1]+'، والرحلة نحو '+plan.D+' يومًا (غيّر الشهر من الشريط أعلاه). منزلة الشمس: المنزلة التي تنزل فيها الشمس. الطالع: نجم المنزلة الذي يظهر في الشرق قبل الفجر.';
+  $('planTbl').innerHTML='<thead><tr><th>الأيام</th><th>التاريخ</th><th>منزلة الشمس</th><th>الطالع فجرًا</th></tr></thead><tbody>'+
+    plan.rows.map((r,i)=>'<tr id="pr'+i+'"><td class="num">'+(r.d0+1)+(r.d1>r.d0?' – '+(r.d1+1):'')+'</td><td class="num">'+fmtDate(r.ms0)+(r.d1>r.d0?' – '+fmtDate(r.ms1):'')+'</td><td class="sun">'+r.sun+'</td><td class="dawn">'+r.dawn+'</td></tr>').join('')+'</tbody>';
+  markPlan(0);
+}
+function markPlan(day){
+  if(!plan) return; const i=plan.rows.findIndex(r=>day>=r.d0&&day<=r.d1); const k=i<0?plan.rows.length-1:i;
+  const r=plan.rows[k], ms=plan.start+day*864e5;
+  $('skyNow').textContent=fmtDate(ms)+' · الشمس في '+r.sun+' · الطالع: '+r.dawn;
+  if(k!==planRow){const o=$('pr'+planRow); if(o) o.className=''; const n=$('pr'+k); if(n) n.className='now'; planRow=k}
+}
+function updateSeason(){
+  renderPlan();
+  const s=season(month), S0=SEASON[s];
+  $('monthName').textContent=MONTHS[month-1];
+  const wv=windFor(trip.route,month);
+  $('windTag').textContent=(trip.route==='gulf'||trip.land?wv.name:S0.name)+' · '+wv.k[0]+' – '+wv.k[1]+' عقدة';
+  $('windNow').textContent=MONTHS[month-1]+': '+(trip.land?wv.name+'، رياح ':'')+windTxt(wv)+'، قوة '+wv.b+' بوفورت. '+wv.note+'.';
+  window.__windK=(wv.k[0]+wv.k[1])/2;
+  $('windDot').style.background=trip.land?(month>=5&&month<=9?'var(--closed)':'var(--ok)'):'var('+S0.css+')';
+  if(window.windMat) windMat.color.setHex(S0.col);
+  const chip=$('chip');
+  if(trip.land){
+    if(trip.ok.includes(month)){chip.className='chip ok';chip.textContent='موسم مناسب لسير القوافل'}
+    else if(month>=5&&month<=9){chip.className='chip closed';chip.textContent='حر الصيف: تسير القافلة ليلًا فقط'}
+    else{chip.className='chip bad';chip.textContent='بداية الحر: مراحل قصيرة'}
+  }
+  else if(s==='closed'&&trip.route!=='gulf'){chip.className='chip closed';chip.textContent='الغلق: لا سفر في المحيط هذا الشهر'}
+  else if(trip.ok.includes(month)){chip.className='chip ok';chip.textContent='موسم مناسب لهذه الرحلة'}
+  else{chip.className='chip bad';chip.textContent='ليس موسمها: الريح عكس الاتجاه'}
+  if(window.__render && !playing) window.__render();
+}
+
+/* ---------- three.js scene ---------- */
+const stage=$('stage'), canvas=$('gl'), labelsEl=$('labels');
+function noGL(msg){stage.insertAdjacentHTML('beforeend','<p style="position:absolute;inset:0;margin:0;display:grid;place-items:center;color:#f4ead4;padding:20px;text-align:center">'+msg+'</p>')}
+function selectTripText(t){trip=t;month=t.month;monthIn.value=month;lastStop=0;
+  document.querySelectorAll('.trips button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===t.id));
+  fillTripText(); renderStops(); updateSeason();}
+let selectTrip=selectTripText;
+if(!window.THREE){noGL('تعذّر تحميل مكتبة العرض ثلاثي الأبعاد. تحقّق من الاتصال ثم أعد تحميل الصفحة.'); selectTrip(TRIPS[0]); return;}
+let renderer;
+try{ renderer=new THREE.WebGLRenderer({canvas,antialias:true}); }catch(e){ noGL('متصفحك لا يدعم العرض ثلاثي الأبعاد (WebGL).'); selectTrip(TRIPS[0]); return; }
+function W(lon,lat,h){return new THREE.Vector3(sx(lon),h,-sy(lat))}
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x0a1622);
+scene.fog=new THREE.Fog(0x0a1622,40,85);
+const camera=new THREE.PerspectiveCamera(38,1,0.1,200);
+const target=new THREE.Vector3(1,0,0.5), tGoal=target.clone();
+let theta=0, phi=0.78, radius=29, rGoal=29, narrow=false, fullView=false;
+// frame the camera on the active route (Gulf trips zoom in so Basra is clear)
+function focusRoute(){
+  if(fullView){tGoal.set(1,0,0.5); rGoal=narrow?40:30; return}
+  let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;
+  ROUTES[trip.route].forEach(p=>{const v=W(p[0],p[1],0);x0=Math.min(x0,v.x);x1=Math.max(x1,v.x);z0=Math.min(z0,v.z);z1=Math.max(z1,v.z)});
+  tGoal.set((x0+x1)/2,0,(z0+z1)/2+0.4);
+  const span=Math.max(x1-x0,(z1-z0)*1.4)+3;
+  rGoal=clamp(span*1.8*(narrow?1.35:1),15,narrow?42:31);
+}
+function placeCam(){camera.position.set(target.x+radius*Math.sin(phi)*Math.sin(theta),target.y+radius*Math.cos(phi),target.z+radius*Math.sin(phi)*Math.cos(theta));camera.lookAt(target)}
+
+scene.add(new THREE.HemisphereLight(0xbcd6ff,0x2a1d10,0.75));
+const moon=new THREE.DirectionalLight(0xfff1d6,0.9); moon.position.set(-8,14,6); scene.add(moon);
+
+const base=new THREE.Mesh(new THREE.BoxGeometry(27,0.8,26),new THREE.MeshStandardMaterial({color:0x5b3a1e,roughness:.9}));
+base.position.set(0,-0.6,0.5); scene.add(base);
+
+const seaGeo=new THREE.PlaneGeometry(26,25,104,100); seaGeo.rotateX(-Math.PI/2); seaGeo.translate(0,0,0.5);
+const seaPos=seaGeo.attributes.position, seaBase=Float32Array.from(seaPos.array);
+scene.add(new THREE.Mesh(seaGeo,new THREE.MeshPhongMaterial({color:0x174a72,shininess:70,specular:0x3a6f99,flatShading:true})));
+
+const landMat=new THREE.MeshStandardMaterial({color:0xcfa96c,roughness:1});
+LAND.forEach(P=>{
+  const sh=new THREE.Shape(); P.forEach((p,i)=>{const x=sx(p[0]),y=sy(p[1]); i?sh.lineTo(x,y):sh.moveTo(x,y)});
+  const g=new THREE.ExtrudeGeometry(sh,{depth:0.32,bevelEnabled:true,bevelThickness:0.05,bevelSize:0.05,bevelSegments:1});
+  g.rotateX(-Math.PI/2); const m=new THREE.Mesh(g,landMat); m.position.y=-0.05; scene.add(m);
+});
+
+const labels=[];
+function addLabel(text,pos,cls,key){const d=document.createElement('div');d.className='lbl'+(cls?' '+cls:'');d.textContent=text;labelsEl.appendChild(d);labels.push({d,pos,key,cls});}
+
+const portMat=new THREE.MeshStandardMaterial({color:0xfff0c8,emissive:0xffc865,emissiveIntensity:.8});
+const stopMat=new THREE.MeshStandardMaterial({color:0xffe2a0,emissive:0xb07a20,emissiveIntensity:.6});
+Object.entries(PORTS).forEach(([k,p])=>{
+  const m=new THREE.Mesh(p[3]?new THREE.CylinderGeometry(0.09,0.12,0.5,10):new THREE.CylinderGeometry(0.06,0.08,0.34,8),p[3]?portMat:stopMat);
+  const up=p[4]?0.3:0; // inland towns stand on the land block
+  m.position.copy(W(p[0],p[1],(p[3]?0.3:0.22)+up)); scene.add(m);
+  addLabel(p[2],W(p[0],p[1],(p[3]?0.6:0.45)+up),p[3]?'':'stop',k);
+});
+addLabel('بحر العرب',W(63,15,0.2),'sea');
+addLabel('المحيط الهندي',W(60,-2,0.2),'sea');
+addLabel('الخليج',W(52.5,27.3,0.2),'sea');
+
+const curves={}, tubes={};
+Object.entries(ROUTES).forEach(([k,pts])=>{
+  const c=new THREE.CatmullRomCurve3(pts.map(p=>W(p[0],p[1],routeH(k))),false,'centripetal'); curves[k]=c;
+  const t=new THREE.Mesh(new THREE.TubeGeometry(c,300,0.045,6,false),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.22}));
+  scene.add(t); tubes[k]=t;
+});
+// progress (0..1 along travel) of each stop
+TRIPS.forEach(t=>{
+  const c=curves[t.route], N=500, samples=[]; for(let i=0;i<=N;i++) samples.push(c.getPointAt(i/N));
+  t.stopU=t.stops.map(k=>{const p=W(PORTS[k][0],PORTS[k][1],routeH(t.route)); let best=0,bd=1e9;
+    samples.forEach((s,i)=>{const d=s.distanceToSquared(p); if(d<bd){bd=d;best=i/N}}); return t.rev?1-best:best});
+  t.stopU[0]=0; t.stopU[t.stopU.length-1]=1;
+  t.secs=t.route==='africa'?30:t.route==='land'?28:t.route==='redsea'?24:t.route==='gulf'?20:16;
+});
+
+// dhow
+const ship=new THREE.Group();
+{
+  const hs=new THREE.Shape(); hs.moveTo(-0.55,0.24); hs.lineTo(0.8,0.32); hs.lineTo(0.42,-0.06); hs.lineTo(-0.42,-0.06); hs.lineTo(-0.55,0.24);
+  const hg=new THREE.ExtrudeGeometry(hs,{depth:0.34,bevelEnabled:false}); hg.translate(0,0,-0.17);
+  ship.add(new THREE.Mesh(hg,new THREE.MeshStandardMaterial({color:0x8a5a2b,roughness:.8})));
+  const deck=new THREE.Mesh(new THREE.BoxGeometry(1.05,0.02,0.3),new THREE.MeshStandardMaterial({color:0xb98a52})); deck.position.set(0.1,0.25,0); ship.add(deck);
+  const mast=new THREE.Mesh(new THREE.CylinderGeometry(0.025,0.03,1.15,6),new THREE.MeshStandardMaterial({color:0x5a3a1c})); mast.position.set(0.15,0.8,0); mast.rotation.z=-0.12; ship.add(mast);
+  const sg=new THREE.BufferGeometry(); sg.setAttribute('position',new THREE.Float32BufferAttribute([0.75,0.38,0.02, -0.55,1.5,0.0, -0.4,0.4,0.08],3)); sg.computeVertexNormals();
+  ship.add(new THREE.Mesh(sg,new THREE.MeshStandardMaterial({color:0xf3e8cf,side:THREE.DoubleSide,roughness:.9})));
+  const yard=new THREE.Mesh(new THREE.CylinderGeometry(0.015,0.015,1.7,5),new THREE.MeshStandardMaterial({color:0x5a3a1c}));
+  yard.position.set(0.1,0.94,0.01); yard.rotation.z=Math.atan2(1.12,-1.3)-Math.PI/2; ship.add(yard);
+  ship.scale.setScalar(0.85);
+}
+scene.add(ship);
+// caravan: a lead camel with a rider and a second camel behind (faces +x like the dhow)
+const camel=new THREE.Group();
+{
+  const hide=new THREE.MeshStandardMaterial({color:0xc08a4e,roughness:.9}), dark=new THREE.MeshStandardMaterial({color:0x7a5230,roughness:.9});
+  function oneCamel(x,s){
+    const g=new THREE.Group();
+    const body=new THREE.Mesh(new THREE.BoxGeometry(0.5,0.18,0.18),hide); body.position.set(0,0.42,0); g.add(body);
+    const hump=new THREE.Mesh(new THREE.SphereGeometry(0.11,10,8),hide); hump.scale.set(1.3,1,1); hump.position.set(-0.02,0.53,0); g.add(hump);
+    const neck=new THREE.Mesh(new THREE.CylinderGeometry(0.04,0.05,0.3,6),hide); neck.position.set(0.3,0.55,0); neck.rotation.z=-0.7; g.add(neck);
+    const head=new THREE.Mesh(new THREE.BoxGeometry(0.15,0.07,0.08),hide); head.position.set(0.43,0.68,0); g.add(head);
+    [[0.18,0.06],[0.18,-0.06],[-0.18,0.06],[-0.18,-0.06]].forEach(([lx,lz])=>{const l=new THREE.Mesh(new THREE.CylinderGeometry(0.025,0.02,0.34,5),dark); l.position.set(lx,0.17,lz); g.add(l)});
+    g.position.x=x; g.scale.setScalar(s); return g;
+  }
+  const lead=oneCamel(0,1); camel.add(lead);
+  const rider=new THREE.Mesh(new THREE.ConeGeometry(0.07,0.24,8),new THREE.MeshStandardMaterial({color:0xf3e8cf,roughness:.9})); rider.position.set(0.02,0.74,0); lead.add(rider);
+  const turban=new THREE.Mesh(new THREE.SphereGeometry(0.045,8,6),new THREE.MeshStandardMaterial({color:0xffffff})); turban.position.set(0.02,0.88,0); lead.add(turban);
+  camel.add(oneCamel(-0.72,0.85));
+  camel.scale.setScalar(0.9); camel.visible=false;
+}
+scene.add(camel);
+const halo=new THREE.Mesh(new THREE.RingGeometry(0.45,0.68,32),new THREE.MeshBasicMaterial({color:0xffd27a,transparent:true,opacity:.35,side:THREE.DoubleSide}));
+halo.rotation.x=-Math.PI/2; scene.add(halo);
+
+const NW=85;
+const coneG=new THREE.ConeGeometry(0.11,0.42,6); coneG.rotateZ(-Math.PI/2);
+const windMat=new THREE.MeshBasicMaterial({color:0x7cc0ff,transparent:true,opacity:.85}); window.windMat=windMat;
+const winds=new THREE.InstancedMesh(coneG,windMat,NW); scene.add(winds);
+const wp=[]; function randSea(){for(let i=0;i<200;i++){const lon=36+Math.random()*48,lat=-13+Math.random()*32; if(!onLand(lon,lat)&&!(lat>24&&lon<57))return [lon,lat]}return [62,10]}
+for(let i=0;i<NW;i++) wp.push(randSea());
+const dummy=new THREE.Object3D();
+
+selectTrip=function(t){
+  selectTripText(t); u=0; hold=0;
+  Object.entries(tubes).forEach(([k,m])=>{const on=k===t.route; m.material.color.set(on?(k==='land'?0xff9a4d:0xffcf6e):0xffffff); m.material.opacity=on?.95:.18});
+  ship.visible=!t.land; camel.visible=!!t.land; winds.visible=!t.land;
+  focusRoute(); placeShip(); if(!playing) render();
+};
+
+/* ---------- star panel ---------- */
+const sky=$('sky'), sctx=sky.getContext('2d');
+const bgStars=[]; {let s=7;const r=()=>((s=(s*16807)%2147483647)/2147483647);for(let i=0;i<130;i++)bgStars.push([r(),r(),r()])}
+function drawSky(lat){
+  const dpr=Math.min(2,window.devicePixelRatio||1), w=sky.clientWidth, h=sky.clientHeight;
+  if(!w) return;
+  if(sky.width!==Math.round(w*dpr)||sky.height!==Math.round(h*dpr)){sky.width=Math.round(w*dpr);sky.height=Math.round(h*dpr)}
+  const c=sctx; c.setTransform(dpr,0,0,dpr,0,0);
+  const hor=h-34, sc=(hor-26)/55;
+  const g=c.createLinearGradient(0,0,0,hor); g.addColorStop(0,'#071220'); g.addColorStop(1,'#1b3550');
+  c.fillStyle=g; c.fillRect(0,0,w,hor); c.fillStyle='#0d2236'; c.fillRect(0,hor,w,h-hor);
+  bgStars.forEach(s=>{c.fillStyle='rgba(230,240,255,'+(0.2+s[2]*0.45)+')'; c.fillRect(s[0]*w,s[1]*(hor-6),1.2,1.2)});
+  c.strokeStyle='rgba(255,255,255,.22)'; c.beginPath(); c.moveTo(w/2,8); c.lineTo(w/2,hor); c.stroke();
+  c.strokeStyle='#7fa6c6'; c.lineWidth=1.5; c.beginPath(); c.moveTo(0,hor); c.lineTo(w,hor); c.stroke(); c.lineWidth=1;
+  c.font='500 12px Arabic,Tahoma,sans-serif'; c.direction='rtl'; c.textAlign='center'; c.fillStyle='#9fb8cc';
+  c.fillText('النظر نحو الشمال',w*0.75,h-12); c.fillText('النظر نحو الجنوب',w*0.25,h-12);
+  function star(x,alt,name,col,size){size=size||1; const y=hor-alt*sc;
+    const rg=c.createRadialGradient(x,y,0,x,y,10*size); rg.addColorStop(0,col); rg.addColorStop(1,'rgba(0,0,0,0)');
+    c.fillStyle=rg; c.beginPath(); c.arc(x,y,10*size,0,7); c.fill(); c.fillStyle='#fff'; c.beginPath(); c.arc(x,y,2.4*size,0,7); c.fill();
+    c.fillStyle='#f4ead4'; c.font='600 '+(size<1?11:13)+'px Arabic,Tahoma,sans-serif'; c.textAlign='center';
+    c.fillText(name+' '+Math.round(alt)+'°',x,y-13*size-2); return y}
+  const nx=w*0.75, half=w/2;
+  // north: Polaris + the two Farqads circling it (~16° away)
+  if(lat>0.5){
+    const y=star(nx,lat,'الجاه','rgba(255,240,190,.9)');
+    const fa=Math.min(lat+9,52); if(lat+9>1) star(nx-half*0.28,fa,'الفرقدان','rgba(255,220,190,.7)',0.7);
+    const bx=nx+26, bw=12; c.fillStyle='rgba(200,150,80,.85)'; c.fillRect(bx,y,bw,hor-y);
+    c.strokeStyle='rgba(240,220,180,.8)'; c.setLineDash([3,3]); c.beginPath(); c.moveTo(bx+bw/2,(y+hor)/2); c.lineTo(Math.min(w-6,bx+70),hor-6); c.stroke(); c.setLineDash([]);
+    c.fillStyle='#d9c7a2'; c.font='500 11px Arabic,Tahoma,sans-serif'; c.fillText('الكمال',bx+bw/2,hor+14);
+  } else {
+    c.fillStyle='#9fb8cc'; c.font='500 13px Arabic,Tahoma,sans-serif'; c.fillText('الجاه تحت الأفق',nx,hor-14);
+  }
+  // south: Suhail (dec -52.7) and the two Himar stars (Alpha/Beta Centauri, dec ~ -60.6)
+  const cA=90-(lat+52.7), hA=90-(lat+60.6);
+  if(cA>0.5) star(w*0.32,cA,'سهيل','rgba(190,220,255,.9)');
+  else {c.fillStyle='#9fb8cc'; c.font='500 13px Arabic,Tahoma,sans-serif'; c.fillText('سهيل لم يرتفع بعد',w*0.32,hor-14)}
+  if(hA>0.5) star(w*0.12,hA,'الحماران','rgba(255,210,170,.8)',0.75);
+}
+
+/* ---------- placement & HUD ---------- */
+const tmp=new THREE.Vector3();
+function placeShip(){
+  const c=curves[trip.route], t=trip.rev?1-u:u;
+  const p=c.getPointAt(t), tg=c.getTangentAt(t); if(trip.rev) tg.negate();
+  const mover=trip.land?camel:ship;
+  mover.position.x=p.x; mover.position.z=p.z; mover.rotation.y=Math.atan2(-tg.z,tg.x);
+  halo.position.set(p.x,trip.land?0.36:0.1,p.z);
+  const lat=12-p.z/S, lon=60+p.x/S;
+  $('pos').textContent=Math.abs(lat).toFixed(1)+'° '+(lat>=0?'شمالًا':'جنوبًا')+'، '+lon.toFixed(1)+'° شرقًا';
+  $('polaris').textContent= lat>0.5 ? Math.round(lat)+'° ≈ '+Math.round(lat/1.6)+' إصبعًا' : 'تحت الأفق';
+  $('skyText').textContent= trip.land
+    ? 'لا يقيس الدليل ارتفاع النجم بالكمال كما يفعل النوخذة، بل يهتدي باتجاهه. الجاه هنا على نحو '+Math.round(lat)+' درجة فوق الشمال، '+(trip.rev?'والقافلة متجهة شرقًا إلى عُمان فيكون الجاه أمامها إلى اليسار.':'والقافلة متجهة جنوب غرب إلى مكة فيبقى الجاه خلف الكتف الأيمن.')+' وكلما اقتربت من الحجاز ارتفع سهيل في الجنوب.'
+    : lat>0.5
+    ? 'كلما اتجهت السفينة جنوبًا انخفض الجاه وارتفع سهيل. الجاه الآن على نحو '+Math.round(lat)+' درجة، فالسفينة عند خط العرض '+Math.round(lat)+' تقريبًا.'
+    : 'السفينة جنوب خط الاستواء، فلا يُرى الجاه. يقيس الربان سهيلًا والحمارين بدلًا منه.';
+  const total=Math.round((trip.dur[0]+trip.dur[1])/2);
+  $('dayTag').textContent='اليوم '+Math.max(1,Math.round(u*total))+' من نحو '+total+' · '+r10(u*trip.km)+' من '+r10(trip.km)+' كم';
+  if(plan) markPlan(Math.min(plan.D,Math.round(u*plan.D)));
+  let k=0; trip.stopU.forEach((s,i)=>{if(u>=s-1e-4)k=i}); if(k!==lastStop){lastStop=k;renderStops()}
+  drawSky(lat);
+}
+function updateLabels(){
+  const w=stage.clientWidth,h=stage.clientHeight;
+  labels.forEach(l=>{
+    const show=!l.cls||l.cls==='sea'||trip.stops.includes(l.key);
+    tmp.copy(l.pos).project(camera); const vis=show&&tmp.z<1&&Math.abs(tmp.x)<1.1&&Math.abs(tmp.y)<1.1;
+    l.d.style.display=vis?'':'none'; if(vis){l.d.style.left=((tmp.x+1)/2*w)+'px'; l.d.style.top=((1-tmp.y)/2*h)+'px'}});
+}
+function resize(){
+  const w=stage.clientWidth,h=stage.clientHeight;
+  renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1)); renderer.setSize(w,h,false);
+  camera.aspect=w/h; narrow=w<600; focusRoute(); camera.updateProjectionMatrix(); placeCam(); render(); drawSky(12-ship.position.z/S);
+}
+function render(){ renderer.render(scene,camera); updateLabels(); }
+window.__render=render;
+
+/* ---------- orbit ---------- */
+let drag=null;
+canvas.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId)});
+canvas.addEventListener('pointermove',e=>{if(!drag)return; theta-=(e.clientX-drag.x)*0.006; phi=clamp(phi-(e.clientY-drag.y)*0.005,0.3,1.3);
+  drag={x:e.clientX,y:e.clientY}; placeCam(); if(!playing) render()});
+['pointerup','pointercancel'].forEach(ev=>canvas.addEventListener(ev,()=>drag=null));
+canvas.addEventListener('wheel',e=>{e.preventDefault(); rGoal=clamp(rGoal+e.deltaY*0.02,8,44)},{passive:false});
+const viewBtn=$('viewBtn');
+viewBtn.onclick=()=>{fullView=!fullView; viewBtn.textContent=fullView?'تكبير على الرحلة':'الخريطة كاملة'; focusRoute()};
+
+/* ---------- loop ---------- */
+const clock=new THREE.Clock(); let T=0;
+function tick(){
+  const dt=Math.min(0.05,clock.getDelta()); T+=dt;
+  const ease=reduce?1:1-Math.exp(-dt*3);
+  if(target.distanceToSquared(tGoal)>1e-5||Math.abs(radius-rGoal)>1e-3){target.lerp(tGoal,ease); radius+=(rGoal-radius)*ease; placeCam()}
+  if(!reduce){const a=seaPos.array; for(let i=0;i<a.length;i+=3){const x=seaBase[i],z=seaBase[i+2]; a[i+1]=0.05*Math.sin(x*0.9+T*1.3)+0.04*Math.cos(z*1.1+T*0.9)}
+    seaPos.needsUpdate=true; seaGeo.computeVertexNormals();}
+  const s=SEASON[season(month)], sp=(window.__windK||14)/14*1.8*dt;
+  const yaw=Math.atan2(-(s.dir[1]),s.dir[0]);
+  for(let i=0;i<NW;i++){const p=wp[i]; if(playing){p[0]+=s.dir[0]*sp*0.7; p[1]+=s.dir[1]*sp*0.7;}
+    if(p[0]<36||p[0]>84||p[1]<-13.5||p[1]>32||onLand(p[0],p[1])) wp[i]=randSea();
+    dummy.position.copy(W(wp[i][0],wp[i][1],0.42)); dummy.rotation.set(0,yaw,0); dummy.updateMatrix(); winds.setMatrixAt(i,dummy.matrix)}
+  winds.instanceMatrix.needsUpdate=true;
+  if(playing){
+    if(hold>0){hold-=dt; if(hold<=0&&u>=1){u=0}}
+    else{
+      const prev=u; u=Math.min(1,u+dt/trip.secs);
+      const hit=trip.stopU.find((s,i)=>i>0&&prev<s&&u>=s);
+      if(hit!==undefined){u=hit; hold=u>=1?2.2:1.1}
+    }
+    placeShip();
+  }
+  ship.position.y=0.1+Math.sin(T*2.2)*0.03; ship.rotation.x=Math.sin(T*1.7)*0.05;
+  camel.position.y=0.31+(playing&&hold<=0?Math.abs(Math.sin(T*5))*0.025:0);
+  halo.material.opacity=(hold>0?0.5:0.25)+0.15*Math.sin(T*3);
+  render(); requestAnimationFrame(tick);
+}
+
+selectTrip(TRIPS[0]);
+if(window.ResizeObserver) new ResizeObserver(resize).observe(stage); else window.addEventListener('resize',resize);
+resize();
+requestAnimationFrame(tick);
+
+/* ---------- builders (hoisted) ---------- */
+function buildRose(){
+  const svg=document.getElementById('rose');
+  const NAMES=['الجاه','الفرقد','النعش','الناقة','العيوق','الواقع','السماك','الثريا','الطائر','الجوزاء','التير','الإكليل','العقرب','الحمارين','سهيل','السلبار','القطب'];
+  let html='<circle r="112" fill="none" stroke="var(--line)" stroke-width="2"/><circle r="66" fill="none" stroke="var(--line)"/>';
+  for(let i=0;i<32;i++){const a=i*11.25*Math.PI/180, big=i%8===0, mid=i%4===0;
+    const r1=big?56:mid?84:98; html+='<line x1="'+(r1*Math.sin(a)).toFixed(1)+'" y1="'+(-r1*Math.cos(a)).toFixed(1)+'" x2="'+(112*Math.sin(a)).toFixed(1)+'" y2="'+(-112*Math.cos(a)).toFixed(1)+'" stroke="'+(big?'var(--gold)':'var(--muted)')+'" stroke-width="'+(big?2.5:1)+'"/>';}
+  const F='font-family="IBM Plex Sans Arabic,Tahoma,sans-serif"';
+  for(let i=0;i<=16;i++){
+    const deg=i*11.25, name=NAMES[i], col=(i===0||i===16)?'var(--ink)':(i===14||i===13)?'var(--sw)':'var(--muted)';
+    const fw=(i%4===0||i===14)?700:500;
+    if(i===0){html+='<text x="0" y="-122" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)" '+F+'>الجاه</text>';continue}
+    if(i===16){html+='<text x="0" y="134" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)" '+F+'>القطب</text>';continue}
+    // east = rising, west = setting (mirror)
+    [[deg,'start',deg-90],[360-deg,'end',360-deg+90]].forEach(([d,anchor,rot])=>{
+      const a=d*Math.PI/180, x=(118*Math.sin(a)).toFixed(1), y=(-118*Math.cos(a)).toFixed(1);
+      html+='<text x="'+x+'" y="'+y+'" transform="rotate('+rot+' '+x+' '+y+')" text-anchor="'+anchor+'" dominant-baseline="middle" font-size="10.5" font-weight="'+fw+'" fill="'+col+'" '+F+'>'+name+'</text>';
+    });
+  }
+  html+='<path d="M0 -52 L8 0 L0 52 L-8 0 Z" fill="var(--gold)" fill-opacity=".85"/><circle r="5" fill="var(--surface)" stroke="var(--gold)" stroke-width="2"/>';
+  html+='<text x="70" y="4" text-anchor="middle" font-size="10" fill="var(--muted)" '+F+'>مطلع</text><text x="-70" y="4" text-anchor="middle" font-size="10" fill="var(--muted)" '+F+'>مغيب</text>';
+  svg.innerHTML=html;
+}
+function buildCal(){
+  const cal=document.getElementById('cal'); let h='<div class="r" style="color:var(--muted);font-weight:500">الشهر</div>';
+  MONTHS.forEach((m,i)=>h+='<div class="h" title="'+m+'">'+(i+1)+'</div>');
+  h+='<div class="r" style="color:var(--gold)">الدر في أول الشهر</div>';
+  for(let m=1;m<=12;m++) h+='<div class="dar">'+dar(dayIdx(m,1))+'</div>';
+  h+='<div class="r">الرياح</div>';
+  for(let m=1;m<=12;m++){h+='<div class="c on" style="background:var('+SEASON[season(m)].css+')" title="'+MONTHS[m-1]+': '+SEASON[season(m)].name+'"></div>'}
+  h+='<div class="r">سرعة الرياح في المحيط (عقدة)</div>';
+  for(let m=1;m<=12;m++){const w=windFor('africa',m); h+='<div class="dar" style="color:var(--ink);font-size:.75rem" title="'+windTxt(w)+'">'+w.k[0]+'–'+w.k[1]+'</div>'}
+  h+='<div class="r">سرعة الرياح في الخليج (عقدة)</div>';
+  for(let m=1;m<=12;m++){const w=windFor('gulf',m); h+='<div class="dar" style="color:var(--ink);font-size:.75rem" title="'+windTxt(w)+'">'+w.k[0]+'–'+w.k[1]+'</div>'}
+  h+='<div class="r">الطقس في البر</div>';
+  for(let m=1;m<=12;m++){const w=windFor('land',m), col=w.name==='شتاء معتدل'?'var(--ok)':w.name==='اعتدال'?'var(--gold)':'var(--closed)';
+    h+='<div class="c on" style="background:'+col+'" title="'+MONTHS[m-1]+': '+w.name+'. '+w.note+'"></div>'}
+  TRIPS.forEach(t=>{h+='<div class="r">'+t.label+'</div>';
+    for(let m=1;m<=12;m++){const on=t.win.some(w=>w[0]<=w[2]?(m>=w[0]&&m<=w[2]):(m>=w[0]||m<=w[2]));
+      h+='<div class="c'+(on?' on':'')+'"'+(on?' style="background:var(--gold)"':'')+' title="'+MONTHS[m-1]+(on?': موسم المغادرة':'')+'"></div>'}});
+  cal.innerHTML=h;
+}
+function buildTable2(){
+  const uniq=a=>a.filter((x,i)=>x!==a[i-1]);
+  const head='<thead><tr><th>الرحلة</th><th>مثال المغادرة</th><th>منازل الشمس أثناء الرحلة</th><th>النجوم الطالعة فجرًا</th></tr></thead><tbody>';
+  const rows=land=>TRIPS.filter(t=>!!t.land===land).map(t=>{const p=skyPlan(t,t.month);
+    return '<tr><td><b>'+t.label+'</b></td><td class="num">'+fmtDate(p.start)+'<br>نحو '+p.D+' يومًا</td><td>'+uniq(p.rows.map(r=>r.sun)).join(' ← ')+'</td><td>'+uniq(p.rows.map(r=>r.dawn)).join(' ← ')+'</td></tr>'}).join('');
+  document.getElementById('tbl2').innerHTML=head+rows(false)+'</tbody>';
+  document.getElementById('tbl2Land').innerHTML=head+rows(true)+'</tbody>';
+}
+function buildTable(){
+  const head=land=>'<thead><tr><th>الرحلة</th><th>موعد المغادرة</th><th>المغادرة بالدرور</th><th>عدد الأيام</th><th>المدة التقريبية</th><th>الوصول بالدرور</th><th>المسافة</th><th>'+(land?'الطقس والرياح في موسمها':'سرعة الرياح في موسمها')+'</th><th>المحطات</th></tr></thead><tbody>';
+  let h=head(false), hl=head(true);
+  TRIPS.forEach(t=>{const row='<tr><td><b>'+t.label+'</b></td><td>'+t.dep+'</td><td class="num">'+t.darDep+'</td><td class="num"><b>'+t.dur[0]+' – '+t.dur[1]+' يومًا</b></td><td>'+t.durTxt+'</td><td class="num">'+t.darArr+'</td><td class="num">'+r10(t.km)+' كم'+(t.land?'<br>طريق بري':'<br>'+r10(t.km/1.852)+' ميل بحري')+'</td><td>'+(()=>{const w=windFor(t.route,t.month);return '<b>'+w.name+'</b><br><span class="num">'+windTxt(w)+'</span><br>قوة '+w.b+' بوفورت'})()+'</td><td>'+t.stops.map(k=>PORTS[k][2]).join('، ')+'</td></tr>'; if(t.land) hl+=row; else h+=row});
+  document.getElementById('tbl').innerHTML=h+'</tbody>';
+  document.getElementById('tblLand').innerHTML=hl+'</tbody>';
+}
+})();
+</script>
